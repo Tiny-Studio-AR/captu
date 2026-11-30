@@ -5,6 +5,7 @@ import { listen } from '@tauri-apps/api/event'
 import { I18nContext, resolveLanguage, translate } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
 import { playShutter } from '@/lib/sound'
+import { useTheme } from '@/lib/theme'
 import { findUpdate, installUpdate } from '@/lib/update'
 import { TooltipProvider } from '@/ui/atoms'
 import { OverlayWindow } from '@/windows/overlay/OverlayWindow'
@@ -21,6 +22,7 @@ const view = new URLSearchParams(location.search).get('view') ?? 'settings'
 
 const App = () => {
   const { settings, update, reload } = useSettings()
+  useTheme(settings?.theme ?? 'auto', view === 'settings' || view === 'stash' || view === 'note')
   const t = useMemo(
     () => translate(resolveLanguage(settings?.language ?? 'auto')),
     [settings?.language],

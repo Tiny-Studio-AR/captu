@@ -43,6 +43,10 @@ const es = {
   'settings.about': 'Acerca de',
   'settings.language': 'Idioma',
   'settings.languageAuto': 'Automático',
+  'settings.theme': 'Tema',
+  'settings.themeAuto': 'Automático',
+  'settings.themeLight': 'Claro',
+  'settings.themeDark': 'Oscuro',
   'settings.markColor': 'Color para marcar',
   'settings.markColorHint': 'El color con el que arranca la barra',
   'settings.format': 'Formato',
@@ -77,6 +81,11 @@ const es = {
   'settings.printTaken':
     'Otra app de capturas tiene tomada Impr Pant. Cerrala o desinstalala para que la tecla abra Captu.',
   'settings.printApps': 'Ver apps instaladas',
+  'settings.printConflict':
+    '{apps} está abierta y también usa Impr Pant. Cerrala o desinstalala para que la tecla abra solo Captu.',
+  'welcome.printTitle': 'Usá la tecla de siempre',
+  'welcome.printBody':
+    'Muchos ya capturan con Impr Pant. Si la activás, esa tecla abre Captu. Lo podés cambiar cuando quieras en Ajustes.',
   'settings.stashHint':
     'El baúl junta capturas y notas para que las copies o guardes después. Cada captura puede llevar una nota. Todo queda guardado en tu compu hasta que lo vacíes.',
   'settings.stashOpen': 'Abrir el baúl',
@@ -85,6 +94,10 @@ const es = {
   'settings.version': 'Versión',
   'settings.license': 'Licencia Apache 2.0',
   'settings.source': 'Código en GitHub',
+  'settings.sourceHint': 'Mirá cómo está hecho, sugerí mejoras o avisanos de un error',
+  'settings.licenseHint': 'Libre para usar, copiar y modificar, manteniendo el crédito',
+  'settings.studioHint': 'Estudio de diseño y desarrollo que hizo Captu',
+  'settings.madeIn': '© 2026 Tiny Studio · Hecho en Argentina',
   'credit.by': 'Diseñado y desarrollado por',
   'stash.empty': 'El baúl está vacío',
   'stash.emptyHint':
@@ -110,7 +123,7 @@ const es = {
   'pin.close': 'Cerrar',
   'welcome.title': 'Te damos la bienvenida a Captu',
   'welcome.body':
-    'Capturá la pantalla, marcá lo importante y compartilo en segundos. Te mostramos cómo en dos pasos.',
+    'Capturá la pantalla, marcá lo importante y compartilo en segundos. Te mostramos cómo en tres pasos.',
   'welcome.trayTitle': 'Captu vive en la bandeja',
   'welcome.trayBody':
     'Queda abajo a la derecha, al lado del reloj. Un clic en el ícono abre la captura y con clic derecho ves todas las opciones.',
@@ -195,6 +208,10 @@ const en: Record<MessageKey, string> = {
   'settings.about': 'About',
   'settings.language': 'Language',
   'settings.languageAuto': 'Automatic',
+  'settings.theme': 'Theme',
+  'settings.themeAuto': 'Automatic',
+  'settings.themeLight': 'Light',
+  'settings.themeDark': 'Dark',
   'settings.markColor': 'Markup color',
   'settings.markColorHint': 'The color the toolbar starts with',
   'settings.format': 'Format',
@@ -229,6 +246,11 @@ const en: Record<MessageKey, string> = {
   'settings.printTaken':
     'Another screenshot app is holding Print Screen. Close or uninstall it so the key opens Captu.',
   'settings.printApps': 'See installed apps',
+  'settings.printConflict':
+    '{apps} is open and also uses Print Screen. Close or uninstall it so the key only opens Captu.',
+  'welcome.printTitle': 'Use the key you already know',
+  'welcome.printBody':
+    'Many people already capture with Print Screen. Turn it on and that key opens Captu. You can change it anytime in Settings.',
   'settings.stashHint':
     'The stash keeps captures and notes so you can copy or save them later. Each capture can carry a note. Everything stays on your computer until you clear it.',
   'settings.stashOpen': 'Open the stash',
@@ -237,6 +259,10 @@ const en: Record<MessageKey, string> = {
   'settings.version': 'Version',
   'settings.license': 'Apache 2.0 license',
   'settings.source': 'Source on GitHub',
+  'settings.sourceHint': 'See how it’s built, suggest improvements or report a bug',
+  'settings.licenseHint': 'Free to use, copy and modify, keeping the credit',
+  'settings.studioHint': 'The design and development studio behind Captu',
+  'settings.madeIn': '© 2026 Tiny Studio · Made in Argentina',
   'credit.by': 'Designed and developed by',
   'stash.empty': 'The stash is empty',
   'stash.emptyHint':
@@ -262,7 +288,7 @@ const en: Record<MessageKey, string> = {
   'pin.close': 'Close',
   'welcome.title': 'Welcome to Captu',
   'welcome.body':
-    'Capture your screen, mark what matters and share it in seconds. Here is how, in two steps.',
+    'Capture your screen, mark what matters and share it in seconds. Here is how, in three steps.',
   'welcome.trayTitle': 'Captu lives in the tray',
   'welcome.trayBody':
     'Look at the bottom right, next to the clock. Click the icon to start a capture, right click to see every option.',

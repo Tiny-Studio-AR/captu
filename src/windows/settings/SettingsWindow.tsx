@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   Archive,
   ArrowUpRight,
+  CheckCircle2,
+  Download,
   FolderOpen,
+  RefreshCw,
   Info,
   Keyboard,
   NotebookPen,
@@ -18,9 +21,9 @@ import { cn } from '@/lib/cn'
 import { ipc } from '@/lib/ipc'
 import { findUpdate, installUpdate } from '@/lib/update'
 import { defaultSettings, type Language, type Settings } from '@/lib/settings'
-import { Button, IconButton, Kbd, Segmented, Select, Switch, Tooltip } from '@/ui/atoms'
+import { Button, IconButton, Segmented, Select, Switch, Tooltip } from '@/ui/atoms'
 import { ColorChoice, Logo, SettingRow, ShortcutField } from '@/ui/molecules'
-import { SettingsNav, type NavItem } from '@/ui/organisms'
+import { PrintScreenCard, SettingsNav, type NavItem } from '@/ui/organisms'
 import { SettingsLayout } from '@/ui/templates/SettingsLayout'
 
 type Section = 'general' | 'shortcuts' | 'stash' | 'about'
@@ -73,6 +76,18 @@ const General = ({ settings, update }: SettingsWindowProps) => {
             await update({ language })
             await ipc.applySettings()
           }}
+        />
+      </SettingRow>
+      <SettingRow label={t('settings.theme')}>
+        <Segmented
+          label={t('settings.theme')}
+          value={settings.theme}
+          options={[
+            { value: 'auto', label: t('settings.themeAuto') },
+            { value: 'light', label: t('settings.themeLight') },
+            { value: 'dark', label: t('settings.themeDark') },
+          ]}
+          onValueChange={(theme) => update({ theme })}
         />
       </SettingRow>
       <SettingRow label={t('settings.markColor')} hint={t('settings.markColorHint')}>
@@ -170,15 +185,11 @@ const shortcutRows: Array<{
 const Shortcuts = ({ settings, update }: SettingsWindowProps) => {
   const t = useT()
   const [failed, setFailed] = useState<string[]>([])
-  const [printTaken, setPrintTaken] = useState(false)
   const usesPrint = settings.shortcutArea === 'PrintScreen'
 
   useEffect(() => {
-    ipc.applySettings().then((list) => {
-      setFailed(list)
-      setPrintTaken(settings.shortcutArea === 'PrintScreen' && list.includes('area'))
-    })
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    ipc.applySettings().then(setFailed)
+  }, [])
 
   const change = useCallback(
     async (key: keyof Settings, value: string) => {
@@ -187,13 +198,6 @@ const Shortcuts = ({ settings, update }: SettingsWindowProps) => {
     },
     [update],
   )
-
-  const togglePrint = async (enable: boolean) => {
-    const result = await invoke<{ enabled: boolean; taken: boolean }>('set_printscreen', { enable })
-    await update({})
-    setPrintTaken(result.taken)
-    setFailed(await ipc.applySettings())
-  }
 
   const restore = async () => {
     if (usesPrint) await invoke('set_printscreen', { enable: false })
@@ -204,34 +208,19 @@ const Shortcuts = ({ settings, update }: SettingsWindowProps) => {
       shortcutScroll: defaultSettings.shortcutScroll,
       shortcutNote: defaultSettings.shortcutNote,
     })
-    setPrintTaken(false)
     setFailed(await ipc.applySettings())
   }
 
   return (
     <div className="flex flex-col">
-      <div className="mb-3 rounded-panel border border-line p-4">
-        <div className="flex items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2 text-[14px] text-text">
-              {t('settings.printTitle')} <Kbd>Impr Pant</Kbd>
-            </div>
-            <div className="mt-1 text-[12px] text-text-muted">{t('settings.printHint')}</div>
-          </div>
-          <Switch
-            label={t('settings.printTitle')}
-            checked={usesPrint}
-            onCheckedChange={togglePrint}
-          />
-        </div>
-        {printTaken && (
-          <div className="mt-3 flex items-start justify-between gap-4 border-t border-line pt-3">
-            <p className="text-[12px] leading-relaxed text-danger">{t('settings.printTaken')}</p>
-            <Button size="sm" onClick={() => invoke('open_installed_apps')}>
-              {t('settings.printApps')}
-            </Button>
-          </div>
-        )}
+      <div className="mb-3">
+        <PrintScreenCard
+          enabled={usesPrint}
+          onChanged={async () => {
+            await update({})
+            setFailed(await ipc.applySettings())
+          }}
+        />
       </div>
 
       {shortcutRows.map((row) => (
@@ -325,17 +314,31 @@ const UpdateRow = () => {
 
   return (
     <div className="flex items-center justify-between gap-4 rounded-panel border border-line px-4 py-3">
-      <span
-        className={cn(
-          'text-[13px]',
-          state.kind === 'error'
-            ? 'text-danger'
-            : state.kind === 'available'
-              ? 'text-text'
-              : 'text-text-muted',
+      <span className="flex items-center gap-3">
+        {state.kind === 'latest' ? (
+          <CheckCircle2 className="size-4 shrink-0 text-[#34C759]" />
+        ) : state.kind === 'available' ? (
+          <Download className="size-4 shrink-0 text-text" />
+        ) : (
+          <RefreshCw
+            className={cn(
+              'size-4 shrink-0 text-text-muted',
+              (state.kind === 'checking' || state.kind === 'installing') && 'animate-spin',
+            )}
+          />
         )}
-      >
-        {message}
+        <span
+          className={cn(
+            'text-[13px]',
+            state.kind === 'error'
+              ? 'text-danger'
+              : state.kind === 'available'
+                ? 'text-text'
+                : 'text-text-muted',
+          )}
+        >
+          {message}
+        </span>
       </span>
       {state.kind === 'available' ? (
         <Button variant="primary" size="sm" onClick={install}>
@@ -361,32 +364,52 @@ const About = () => {
     getVersion().then(setVersion)
   }, [])
 
-  const link = (label: string, url: string) => (
-    <button
-      type="button"
-      onClick={() => openUrl(url)}
-      className="group flex items-center gap-1 text-[13px] text-text hover:text-brand"
-    >
-      {label}
-      <ArrowUpRight className="size-3.5 text-text-muted group-hover:text-brand" />
-    </button>
-  )
+  const links: Array<{ label: string; hint: string; url: string }> = [
+    {
+      label: t('settings.source'),
+      hint: t('settings.sourceHint'),
+      url: 'https://github.com/Tiny-Studio-AR/captu',
+    },
+    {
+      label: t('settings.license'),
+      hint: t('settings.licenseHint'),
+      url: 'https://github.com/Tiny-Studio-AR/captu/blob/main/LICENSE',
+    },
+    {
+      label: 'Tiny Studio',
+      hint: t('settings.studioHint'),
+      url: 'https://tinystudioar.com',
+    },
+  ]
 
   return (
-    <div className="flex max-w-[440px] flex-col gap-5 pt-2">
-      <div className="flex items-end gap-3">
-        <Logo height={44} />
-        <span className="pb-1 font-mono text-[12px] text-text-muted">
+    <div className="flex flex-col">
+      <div className="flex items-center justify-between gap-6 border-b border-line pt-1 pb-5">
+        <Logo height={40} />
+        <span className="rounded-control bg-subtle px-2.5 py-1 font-mono text-[12px] text-text-soft">
           {t('settings.version')} {version}
         </span>
       </div>
-      <p className="text-[14px] leading-relaxed text-text-soft">{t('settings.aboutBody')}</p>
+      <p className="py-5 text-[14px] leading-relaxed text-text-soft">{t('settings.aboutBody')}</p>
       <UpdateRow />
-      <div className="flex flex-col gap-2 border-t border-line pt-4">
-        {link(t('settings.source'), 'https://github.com/Tiny-Studio-AR/captu')}
-        {link(t('settings.license'), 'https://github.com/Tiny-Studio-AR/captu/blob/main/LICENSE')}
-        {link(`${t('credit.by')} Tiny Studio`, 'https://tinystudioar.com')}
-      </div>
+      <ul className="mt-4">
+        {links.map((item) => (
+          <li key={item.url} className="border-b border-line last:border-b-0">
+            <button
+              type="button"
+              onClick={() => openUrl(item.url)}
+              className="group flex w-full items-center justify-between gap-6 py-3 text-left"
+            >
+              <span className="min-w-0">
+                <span className="block text-[14px] text-text">{item.label}</span>
+                <span className="mt-0.5 block text-[12px] text-text-muted">{item.hint}</span>
+              </span>
+              <ArrowUpRight className="size-4 shrink-0 text-text-muted transition-transform duration-150 group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-text" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-auto pt-6 text-[12px] text-text-muted">{t('settings.madeIn')}</p>
     </div>
   )
 }

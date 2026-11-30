@@ -28,6 +28,67 @@ fn set_windows_snipping(_enabled: bool) -> Result<(), String> {
 pub struct PrintScreenResult {
     pub enabled: bool,
     pub taken: bool,
+    pub apps: Vec<String>,
+}
+
+const KNOWN_APPS: &[(&str, &str)] = &[
+    ("screenshothd", "Screenshot HD"),
+    ("lightshot", "Lightshot"),
+    ("greenshot", "Greenshot"),
+    ("sharex", "ShareX"),
+    ("picpick", "PicPick"),
+    ("snagit", "Snagit"),
+    ("flameshot", "Flameshot"),
+    ("gyazo", "Gyazo"),
+    ("screenpresso", "Screenpresso"),
+    ("monosnap", "Monosnap"),
+];
+
+#[cfg(windows)]
+fn running_processes() -> Vec<String> {
+    use windows::Win32::Foundation::CloseHandle;
+    use windows::Win32::System::Diagnostics::ToolHelp::{
+        CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW,
+        TH32CS_SNAPPROCESS,
+    };
+    let mut names = Vec::new();
+    unsafe {
+        let Ok(snapshot) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
+            return names;
+        };
+        let mut entry = PROCESSENTRY32W {
+            dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
+            ..Default::default()
+        };
+        if Process32FirstW(snapshot, &mut entry).is_ok() {
+            loop {
+                let len = entry.szExeFile.iter().position(|&c| c == 0).unwrap_or(0);
+                names.push(String::from_utf16_lossy(&entry.szExeFile[..len]).to_lowercase());
+                if Process32NextW(snapshot, &mut entry).is_err() {
+                    break;
+                }
+            }
+        }
+        let _ = CloseHandle(snapshot);
+    }
+    names
+}
+
+#[cfg(not(windows))]
+fn running_processes() -> Vec<String> {
+    Vec::new()
+}
+
+#[tauri::command]
+pub fn screenshot_apps() -> Vec<String> {
+    let processes = running_processes();
+    let mut found: Vec<String> = KNOWN_APPS
+        .iter()
+        .filter(|(exe, _)| processes.iter().any(|p| p.contains(exe)))
+        .map(|(_, name)| name.to_string())
+        .collect();
+    found.dedup();
+    found
 }
 
 fn save_area_shortcut(app: &AppHandle, accelerator: &str) -> Result<(), String> {
@@ -56,6 +117,11 @@ pub async fn set_printscreen(app: AppHandle, enable: bool) -> Result<PrintScreen
     Ok(PrintScreenResult {
         enabled: enable,
         taken: enable && failed.iter().any(|name| name == "area"),
+        apps: if enable {
+            screenshot_apps()
+        } else {
+            Vec::new()
+        },
     })
 }
 

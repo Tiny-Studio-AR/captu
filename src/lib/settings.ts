@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { LazyStore } from '@tauri-apps/plugin-store'
+import type { Theme } from '@/lib/theme'
 
 export type Language = 'auto' | 'es' | 'en'
 export type ImageFormat = 'png' | 'jpg'
@@ -10,6 +11,7 @@ export type Settings = {
   folder: string | null
   sound: boolean
   autoSave: boolean
+  theme: Theme
   shortcutArea: string
   shortcutScreen: string
   shortcutText: string
@@ -26,6 +28,7 @@ export const defaultSettings: Settings = {
   folder: null,
   sound: false,
   autoSave: false,
+  theme: 'auto',
   shortcutArea: 'CommandOrControl+Alt+A',
   shortcutScreen: 'CommandOrControl+Alt+P',
   shortcutText: 'CommandOrControl+Alt+T',

@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "Lo mínimo que necesitan todas las ventanas: eventos y leer la configuración",
   "windows": ["main", "stash", "note", "toast", "overlay-*", "pin-*", "scroll-hud"],
-  "permissions": ["core:default", "store:default"]
+  "permissions": ["core:default", "store:default", "core:window:allow-set-theme"]
 }

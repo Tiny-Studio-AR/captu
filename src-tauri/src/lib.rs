@@ -58,6 +58,7 @@ pub fn run() {
             commands::open_output_folder,
             printscreen::set_printscreen,
             printscreen::open_installed_apps,
+            printscreen::screenshot_apps,
             commands::reveal_last_saved,
             commands::main_ready,
             commands::toast_hide,

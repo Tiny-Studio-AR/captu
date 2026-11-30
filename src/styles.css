@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @theme {
   --font-sans: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
@@ -41,18 +43,21 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-canvas: #1b1b20;
-    --color-sidebar: #141418;
-    --color-subtle: #2a2a31;
-    --color-line: #2a2a31;
-    --color-line-strong: #3a3a43;
-    --color-text: #ededf0;
-    --color-text-soft: #b8b8c0;
-    --color-text-muted: #85858e;
-    --color-danger: #ff6a61;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-canvas: #1b1b20;
+  --color-sidebar: #141418;
+  --color-subtle: #2a2a31;
+  --color-line: #2a2a31;
+  --color-line-strong: #3a3a43;
+  --color-text: #ededf0;
+  --color-text-soft: #b8b8c0;
+  --color-text-muted: #85858e;
+  --color-danger: #ff6a61;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 html,
