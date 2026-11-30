@@ -778,27 +778,33 @@ const Editor = ({
 
       {phase === 'idle' && (
         <div
-          className="pointer-events-none absolute transition-[left,top,width,height] duration-75"
-          style={
-            hovered
-              ? {
-                  left: hovered.x,
-                  top: hovered.y,
-                  width: hovered.width,
-                  height: hovered.height,
-                  boxShadow: '0 0 0 9999px rgb(10 10 14 / 0.4)',
-                  outline: '2px solid #FF3B30',
-                  outlineOffset: -2,
-                }
-              : { inset: 0, background: 'rgb(10 10 14 / 0.4)' }
-          }
+          className="pointer-events-none absolute inset-0 transition-opacity duration-200 ease-out data-[shown=false]:opacity-0"
+          data-shown={session.shown}
         >
-          {hovered && (
-            <div className="absolute top-2 left-2 flex max-w-[calc(100%-16px)] items-center gap-2 rounded-control bg-brand py-1 pr-2.5 pl-2 text-[12px] text-white shadow-float">
-              <span className="truncate font-medium">{hovered.title || t('overlay.window')}</span>
-              <span className="shrink-0 text-white/80">{t('overlay.clickWindow')}</span>
-            </div>
-          )}
+          <div
+            className="pointer-events-none absolute transition-[left,top,width,height] duration-75"
+            style={
+              hovered
+                ? {
+                    left: hovered.x,
+                    top: hovered.y,
+                    width: hovered.width,
+                    height: hovered.height,
+                    background: 'rgb(10 10 14 / 0.12)',
+                    boxShadow: '0 0 0 9999px rgb(10 10 14 / 0.45)',
+                    outline: '2px solid #FF3B30',
+                    outlineOffset: -2,
+                  }
+                : { inset: 0, background: 'rgb(10 10 14 / 0.45)' }
+            }
+          >
+            {hovered && (
+              <div className="absolute top-2 left-2 flex max-w-[calc(100%-16px)] items-center gap-2 rounded-control bg-brand py-1 pr-2.5 pl-2 text-[12px] text-white shadow-float">
+                <span className="truncate font-medium">{hovered.title || t('overlay.window')}</span>
+                <span className="shrink-0 text-white/80">{t('overlay.clickWindow')}</span>
+              </div>
+            )}
+          </div>
         </div>
       )}
 

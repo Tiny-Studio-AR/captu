@@ -81,20 +81,33 @@ pub async fn finish_capture(app: AppHandle, request: Request<'_>) -> Result<Fini
     let monitor: usize = header_num(&request, "x-monitor").unwrap_or(0);
     let left: i32 = header_num(&request, "x-left").unwrap_or(0);
     let top: i32 = header_num(&request, "x-top").unwrap_or(0);
-    let (origin, scale, area) = {
+    let (origin, scale, area, title) = {
         let state = app.state::<AppState>();
         let frames = state.frames.lock().unwrap();
         frames
             .get(monitor)
             .map(|f| {
+                let (cx, cy) = (left + width as i32 / 2, top + height as i32 / 2);
+                let title = f
+                    .windows
+                    .iter()
+                    .find(|w| {
+                        cx >= w.x
+                            && cx <= w.x + w.width as i32
+                            && cy >= w.y
+                            && cy <= w.y + w.height as i32
+                    })
+                    .map(|w| w.title.clone());
                 (
                     (f.x, f.y),
                     f.scale,
                     Some((f.x, f.y, f.image.width(), f.image.height())),
+                    title,
                 )
             })
-            .unwrap_or(((0, 0), 1.0, None))
+            .unwrap_or(((0, 0), 1.0, None, None))
     };
+    let title = title.as_deref();
 
     capture::end(&app);
     output::shutter(&app);
@@ -102,7 +115,9 @@ pub async fn finish_capture(app: AppHandle, request: Request<'_>) -> Result<Fini
     let mut path = None;
     match action.as_str() {
         "save" => {
-            let saved = output::save_image(&app, &image)?.display().to_string();
+            let saved = output::save_image(&app, &image, title)?
+                .display()
+                .to_string();
             output::toast(&app, "saved", Some(saved.clone()), area);
             path = Some(saved);
         }
@@ -114,7 +129,7 @@ pub async fn finish_capture(app: AppHandle, request: Request<'_>) -> Result<Fini
         )?,
         "stash" => {
             if settings::load(&app).auto_save {
-                path = output::save_image(&app, &image)
+                path = output::save_image(&app, &image, title)
                     .ok()
                     .map(|p| p.display().to_string());
             }
@@ -125,7 +140,7 @@ pub async fn finish_capture(app: AppHandle, request: Request<'_>) -> Result<Fini
         _ => {
             output::copy_image(&app, &image)?;
             if settings::load(&app).auto_save {
-                path = output::save_image(&app, &image)
+                path = output::save_image(&app, &image, title)
                     .ok()
                     .map(|p| p.display().to_string());
             }
@@ -138,7 +153,7 @@ pub async fn finish_capture(app: AppHandle, request: Request<'_>) -> Result<Fini
 pub fn capture_screen_to_file(app: &AppHandle) -> Result<(), String> {
     let monitor = capture::monitor_under_cursor(app).ok_or("No se encontró el monitor")?;
     let image = capture::capture_monitor(&monitor)?;
-    let saved = output::save_image(app, &image)?.display().to_string();
+    let saved = output::save_image(app, &image, None)?.display().to_string();
     output::shutter(app);
     let area = (
         monitor.x().unwrap_or(0),
@@ -277,7 +292,7 @@ pub async fn stash_action(
             Ok(None)
         }
         "save" => {
-            let path = output::save_image(&app, &stash_image(&app, id)?)?;
+            let path = output::save_image(&app, &stash_image(&app, id)?, None)?;
             Ok(Some(path.display().to_string()))
         }
         "pin" => {
@@ -344,7 +359,7 @@ pub async fn stash_save_all(app: AppHandle) -> Result<usize, String> {
         stash.iter().filter_map(|item| item.image.clone()).collect()
     };
     for image in &images {
-        output::save_image(&app, image)?;
+        output::save_image(&app, image, None)?;
     }
     Ok(images.len())
 }

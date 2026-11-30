@@ -1,6 +1,6 @@
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
-use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::state::CaptureMode;
@@ -108,7 +108,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .icon(tray_icon(app))
         .tooltip("Captu")
         .menu(&menu)
-        .show_menu_on_left_click(false)
+        .show_menu_on_left_click(true)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "area" => drop(capture::start(app, CaptureMode::Area)),
             "text" => drop(capture::start(app, CaptureMode::Text)),
@@ -119,16 +119,6 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             "settings" => show_settings(app),
             "quit" => app.exit(0),
             _ => {}
-        })
-        .on_tray_icon_event(|tray, event| {
-            if let TrayIconEvent::Click {
-                button: MouseButton::Left,
-                button_state: MouseButtonState::Up,
-                ..
-            } = event
-            {
-                let _ = capture::start(tray.app_handle(), CaptureMode::Area);
-            }
         })
         .build(app)?;
     Ok(())

@@ -6,6 +6,7 @@ export type LoadedSession = OverlaySession & {
   image: HTMLImageElement
   source: HTMLCanvasElement
   sourceCtx: CanvasRenderingContext2D
+  shown: boolean
 }
 
 const loadImage = (url: string) =>
@@ -41,9 +42,13 @@ export const useOverlaySession = () => {
         source.height = image.naturalHeight
         const sourceCtx = source.getContext('2d', { willReadFrequently: true })!
         sourceCtx.drawImage(image, 0, 0)
-        setSession({ ...info, image, source, sourceCtx })
+        setSession({ ...info, image, source, sourceCtx, shown: false })
         await nextPaint()
         await ipc.overlayReady()
+        await nextPaint()
+        if (current.current === info.session) {
+          setSession((loaded) => loaded && { ...loaded, shown: true })
+        }
       } catch {
         await ipc.cancelCapture()
       }

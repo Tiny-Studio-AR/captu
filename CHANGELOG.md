@@ -2,7 +2,10 @@
 
 ## 0.1.1
 
-- First update delivered through the in-app notice. Nothing else changes.
+- Saved captures are named after the window they show, like
+  "Informe.docx 2026-11-30 19.27.26.png", instead of always "Captu".
+- Capture mode fades in and dims the screen, also over a maximized window.
+- Clicking the tray icon opens the menu instead of starting a capture.
 
 ## 0.1.0
 

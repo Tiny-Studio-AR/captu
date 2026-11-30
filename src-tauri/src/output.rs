@@ -106,11 +106,39 @@ fn unique_path(folder: &std::path::Path, stem: &str, ext: &str) -> PathBuf {
     path
 }
 
-pub fn save_image<R: Runtime>(app: &AppHandle<R>, image: &RgbaImage) -> Result<PathBuf, String> {
+/// "Informe.docx - Word" queda "Informe.docx"; sin caracteres que Windows no acepta.
+pub fn name_from_title(title: &str) -> Option<String> {
+    let first = title.split(" - ").next().unwrap_or(title);
+    let first = first.split(" — ").next().unwrap_or(first);
+    let clean: String = first
+        .chars()
+        .map(|c| match c {
+            '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*' => ' ',
+            c if c.is_control() => ' ',
+            c => c,
+        })
+        .collect();
+    let words = clean.split_whitespace().collect::<Vec<_>>().join(" ");
+    let short: String = words.chars().take(60).collect();
+    let short = short.trim_end_matches(['.', ' ']).to_string();
+    (!short.is_empty() && short != "Program Manager").then_some(short)
+}
+
+pub fn save_image<R: Runtime>(
+    app: &AppHandle<R>,
+    image: &RgbaImage,
+    title: Option<&str>,
+) -> Result<PathBuf, String> {
     let settings = settings::load(app);
     let folder = settings::output_folder(app, &settings);
     std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
-    let stem = format!("Captu {}", chrono::Local::now().format("%Y-%m-%d %H.%M.%S"));
+    let name = title
+        .and_then(name_from_title)
+        .unwrap_or_else(|| "Captu".into());
+    let stem = format!(
+        "{name} {}",
+        chrono::Local::now().format("%Y-%m-%d %H.%M.%S")
+    );
     let ext = match settings.format {
         ImageFormat::Png => "png",
         ImageFormat::Jpg => "jpg",
@@ -264,6 +292,22 @@ mod tests {
         assert_eq!(second.file_name().unwrap(), "Captu (2).png");
         assert_eq!(third.file_name().unwrap(), "Captu (3).png");
         let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn names_files_after_the_window() {
+        assert_eq!(
+            name_from_title("Informe.docx - Word").as_deref(),
+            Some("Informe.docx")
+        );
+        assert_eq!(name_from_title("Descargas").as_deref(), Some("Descargas"));
+        assert_eq!(
+            name_from_title("Precios: 2026 | Hoja").as_deref(),
+            Some("Precios 2026 Hoja")
+        );
+        assert_eq!(name_from_title("  ...  "), None);
+        assert_eq!(name_from_title("Program Manager"), None);
+        assert_eq!(name_from_title(&"a".repeat(90)).map(|n| n.len()), Some(60));
     }
 
     #[test]

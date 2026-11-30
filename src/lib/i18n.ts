@@ -133,7 +133,7 @@ const es = {
     'Capturá la pantalla, marcá lo importante y compartilo en segundos. Te mostramos cómo en tres pasos.',
   'welcome.trayTitle': 'Captu vive en la bandeja',
   'welcome.trayBody':
-    'Queda abajo a la derecha, al lado del reloj. Un clic en el ícono abre la captura y con clic derecho ves todas las opciones.',
+    'Queda abajo a la derecha, al lado del reloj. Un clic en el ícono abre el menú con todas las opciones.',
   'welcome.trayHint':
     '¿No lo ves? Tocá la flechita de la barra y arrastrá el ícono de Captu afuera para tenerlo siempre a mano.',
   'welcome.tryTitle': 'Hacé tu primera captura',
@@ -305,7 +305,7 @@ const en: Record<MessageKey, string> = {
     'Capture your screen, mark what matters and share it in seconds. Here is how, in three steps.',
   'welcome.trayTitle': 'Captu lives in the tray',
   'welcome.trayBody':
-    'Look at the bottom right, next to the clock. Click the icon to start a capture, right click to see every option.',
+    'Look at the bottom right, next to the clock. Click the icon to open the menu with every option.',
   'welcome.trayHint':
     'Can’t see it? Click the small arrow in the taskbar and drag the Captu icon out to keep it at hand.',
   'welcome.tryTitle': 'Take your first capture',
