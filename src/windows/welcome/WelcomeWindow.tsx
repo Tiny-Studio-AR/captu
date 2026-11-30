@@ -7,7 +7,7 @@ import { ipc } from '@/lib/ipc'
 import type { Language, Settings } from '@/lib/settings'
 import { shortcutParts } from '@/lib/shortcut'
 import { Button, Kbd, Select, Switch } from '@/ui/atoms'
-import { Logo, StepDots } from '@/ui/molecules'
+import { ColorChoice, Logo, StepDots } from '@/ui/molecules'
 import { TrayIllustration } from './TrayIllustration'
 
 type WelcomeWindowProps = {
@@ -56,16 +56,24 @@ export const WelcomeWindow = ({ settings, update }: WelcomeWindowProps) => {
               {t('welcome.title')}
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-text-soft">{t('welcome.body')}</p>
-            <div className="mt-8 flex items-center gap-3">
+            <div className="mt-8 grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-4">
               <span className="text-[13px] text-text-muted">{t('settings.language')}</span>
-              <Select
-                label={t('settings.language')}
-                value={settings.language}
-                options={languages}
-                onValueChange={async (language) => {
-                  await update({ language })
-                  await ipc.applySettings()
-                }}
+              <div>
+                <Select
+                  label={t('settings.language')}
+                  value={settings.language}
+                  options={languages}
+                  onValueChange={async (language) => {
+                    await update({ language })
+                    await ipc.applySettings()
+                  }}
+                />
+              </div>
+              <span className="text-[13px] text-text-muted">{t('settings.markColor')}</span>
+              <ColorChoice
+                label={t('settings.markColor')}
+                value={settings.markColor}
+                onChange={(markColor) => update({ markColor })}
               />
             </div>
           </div>

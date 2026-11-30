@@ -16,7 +16,7 @@ import { useT, type MessageKey } from '@/lib/i18n'
 import { ipc } from '@/lib/ipc'
 import type { Language, Settings } from '@/lib/settings'
 import { Button, IconButton, Segmented, Select, Switch, Tooltip } from '@/ui/atoms'
-import { Logo, SettingRow, ShortcutField } from '@/ui/molecules'
+import { ColorChoice, Logo, SettingRow, ShortcutField } from '@/ui/molecules'
 import { SettingsNav, type NavItem } from '@/ui/organisms'
 import { SettingsLayout } from '@/ui/templates/SettingsLayout'
 
@@ -70,6 +70,13 @@ const General = ({ settings, update }: SettingsWindowProps) => {
             await update({ language })
             await ipc.applySettings()
           }}
+        />
+      </SettingRow>
+      <SettingRow label={t('settings.markColor')} hint={t('settings.markColorHint')}>
+        <ColorChoice
+          label={t('settings.markColor')}
+          value={settings.markColor}
+          onChange={(markColor) => update({ markColor })}
         />
       </SettingRow>
       <SettingRow label={t('settings.format')} hint={t('settings.formatHint')}>

@@ -27,7 +27,15 @@ type Phase = 'idle' | 'dragging' | 'editing' | 'busy'
 type Gesture =
   | { kind: 'move'; start: Point; origin: Rect }
   | { kind: 'resize'; handle: Handle; origin: Rect }
-  | { kind: 'shape'; start: Point; index: number; origin: Shape; moved: boolean }
+  | {
+      kind: 'shape'
+      start: Point
+      index: number
+      origin: Shape
+      moved: boolean
+      editOnClick: boolean
+    }
+  | { kind: 'text'; start: Point; origin: Point }
   | { kind: 'draw' }
   | null
 
@@ -75,7 +83,11 @@ const resizeRect = (origin: Rect, handle: Handle, p: Point): Rect => {
   return normalize({ x, y }, { x: right, y: bottom })
 }
 
-const Editor = ({ session }: { session: LoadedSession }) => {
+const Editor = ({
+  session,
+  markColor,
+  onMarkColor,
+}: { session: LoadedSession } & OverlayWindowProps) => {
   const t = useT()
   const ratio = session.width / window.innerWidth
   const viewW = window.innerWidth
@@ -91,7 +103,7 @@ const Editor = ({ session }: { session: LoadedSession }) => {
   const [selection, setSelection] = useState<Rect | null>(null)
   const [gesture, setGesture] = useState<Gesture>(null)
   const [tool, setTool] = useState<Tool | null>(null)
-  const [color, setColor] = useState('#FF3B30')
+  const [color, setColor] = useState(markColor)
   const [stroke, setStroke] = useState<StrokeSize>('m')
   const [shapes, setShapes] = useState<Shape[]>([])
   const [history, setHistory] = useState<Shape[][]>([])
@@ -130,7 +142,13 @@ const Editor = ({ session }: { session: LoadedSession }) => {
       (w) => p.x >= w.x && p.x <= w.x + w.width && p.y >= w.y && p.y <= w.y + w.height,
     )
     return win
-      ? { x: win.x / ratio, y: win.y / ratio, width: win.width / ratio, height: win.height / ratio }
+      ? {
+          x: win.x / ratio,
+          y: win.y / ratio,
+          width: win.width / ratio,
+          height: win.height / ratio,
+          title: win.title,
+        }
       : null
   }, [phase, pointer, session.windows, ratio, toPhysical])
 
@@ -366,8 +384,16 @@ const Editor = ({ session }: { session: LoadedSession }) => {
     }
 
     const hit = shapeAt(p)
-    if (tool === 'text' && hit !== null && shapes[hit].kind === 'text') {
-      editText(hit)
+    if (hit !== null) {
+      setSelected(hit)
+      setGesture({
+        kind: 'shape',
+        start: p,
+        index: hit,
+        origin: shapes[hit],
+        moved: false,
+        editOnClick: shapes[hit].kind === 'text' && (tool === 'text' || event.detail === 2),
+      })
       return
     }
     if (!tool) return
@@ -403,7 +429,14 @@ const Editor = ({ session }: { session: LoadedSession }) => {
         return
       }
       setSelected(hit)
-      setGesture({ kind: 'shape', start: p, index: hit, origin: shapes[hit], moved: false })
+      setGesture({
+        kind: 'shape',
+        start: p,
+        index: hit,
+        origin: shapes[hit],
+        moved: false,
+        editOnClick: false,
+      })
       return
     }
     setSelected(null)
@@ -428,7 +461,19 @@ const Editor = ({ session }: { session: LoadedSession }) => {
       })
     } else if (gesture.kind === 'resize') {
       setSelection(resizeRect(gesture.origin, gesture.handle, p))
+    } else if (gesture.kind === 'text') {
+      setText(
+        (current) =>
+          current && {
+            ...current,
+            at: {
+              x: gesture.origin.x + (p.x - gesture.start.x) * ratio,
+              y: gesture.origin.y + (p.y - gesture.start.y) * ratio,
+            },
+          },
+      )
     } else if (gesture.kind === 'shape') {
+      if (!gesture.moved && Math.hypot(p.x - gesture.start.x, p.y - gesture.start.y) < 3) return
       const moved = translateShape(
         gesture.origin,
         (p.x - gesture.start.x) * ratio,
@@ -465,6 +510,10 @@ const Editor = ({ session }: { session: LoadedSession }) => {
       if (big) commit([...shapes, draft])
       setDraft(null)
     }
+    if (gesture?.kind === 'shape' && !gesture.moved && gesture.editOnClick) {
+      editText(gesture.index)
+    }
+    if (gesture?.kind === 'text') requestAnimationFrame(() => textRef.current?.focus())
     setGesture(null)
   }
 
@@ -588,7 +637,7 @@ const Editor = ({ session }: { session: LoadedSession }) => {
   }, [selection, toolbarSize, viewW, viewH])
 
   const loupePosition = useMemo(() => {
-    const size = { w: 132, h: 186 }
+    const size = { w: 154, h: 210 }
     const left = pointer.x + 24 + size.w > viewW ? pointer.x - 24 - size.w : pointer.x + 24
     const top = pointer.y + 24 + size.h > viewH ? pointer.y - 24 - size.h : pointer.y + 24
     return { left, top }
@@ -607,7 +656,7 @@ const Editor = ({ session }: { session: LoadedSession }) => {
     }
   }, [selected, shapes, ratio])
 
-  const overShape = phase === 'editing' && !tool && !gesture && shapeAt(pointer) !== null
+  const overShape = phase === 'editing' && !text && !gesture && shapeAt(pointer) !== null
   const showGuides = phase === 'idle'
   const showLoupe = phase === 'idle' || phase === 'dragging'
   const drawing = phase === 'editing' && !!tool && insideSelection(pointer)
@@ -674,23 +723,30 @@ const Editor = ({ session }: { session: LoadedSession }) => {
                   top: hovered.y,
                   width: hovered.width,
                   height: hovered.height,
-                  boxShadow: '0 0 0 9999px rgb(10 10 14 / 0.32)',
+                  boxShadow: '0 0 0 9999px rgb(10 10 14 / 0.4)',
                   outline: '2px solid #FF3B30',
                   outlineOffset: -2,
                 }
-              : { inset: 0, background: 'rgb(10 10 14 / 0.32)' }
+              : { inset: 0, background: 'rgb(10 10 14 / 0.4)' }
           }
-        />
+        >
+          {hovered && (
+            <div className="absolute top-2 left-2 flex max-w-[calc(100%-16px)] items-center gap-2 rounded-control bg-brand py-1 pr-2.5 pl-2 text-[12px] text-white shadow-float">
+              <span className="truncate font-medium">{hovered.title || t('overlay.window')}</span>
+              <span className="shrink-0 text-white/80">{t('overlay.clickWindow')}</span>
+            </div>
+          )}
+        </div>
       )}
 
       {showGuides && (
         <>
           <div
-            className="pointer-events-none absolute inset-x-0 h-px bg-brand/70"
+            className="pointer-events-none absolute inset-x-0 h-px bg-white/55 shadow-[0_0_0_0.5px_rgb(0_0_0/0.35)]"
             style={{ top: Math.round(pointer.y) }}
           />
           <div
-            className="pointer-events-none absolute inset-y-0 w-px bg-brand/70"
+            className="pointer-events-none absolute inset-y-0 w-px bg-white/55 shadow-[0_0_0_0.5px_rgb(0_0_0/0.35)]"
             style={{ left: Math.round(pointer.x) }}
           />
         </>
@@ -716,40 +772,53 @@ const Editor = ({ session }: { session: LoadedSession }) => {
       )}
 
       {text && textCss && (
-        <textarea
-          ref={textRef}
-          value={text.value}
-          placeholder={t('overlay.typeHere')}
-          rows={1}
-          spellCheck={false}
-          onMouseDown={(event) => event.stopPropagation()}
-          onChange={(event) =>
-            setText((current) => current && { ...current, value: event.target.value })
-          }
-          onBlur={commitText}
-          onKeyDown={(event) => {
+        <div
+          className="absolute z-30 cursor-move rounded-[6px] p-1.5 outline-1 outline-white/80 outline-dashed"
+          style={{ left: textCss.left - 6, top: textCss.top - 6 }}
+          onMouseDown={(event) => {
+            if (event.target !== event.currentTarget) return
+            event.preventDefault()
             event.stopPropagation()
-            if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault()
-              commitText()
-            } else if (event.key === 'Escape') {
-              event.preventDefault()
-              setText(null)
+            setGesture({
+              kind: 'text',
+              start: { x: event.clientX, y: event.clientY },
+              origin: text.at,
+            })
+          }}
+        >
+          <textarea
+            ref={textRef}
+            value={text.value}
+            placeholder={t('overlay.typeHere')}
+            rows={1}
+            spellCheck={false}
+            onMouseDown={(event) => event.stopPropagation()}
+            onChange={(event) =>
+              setText((current) => current && { ...current, value: event.target.value })
             }
-          }}
-          className="absolute z-30 resize-none overflow-hidden rounded-[4px] border-0 bg-transparent outline-1 outline-white/80 outline-dashed placeholder:text-white/50"
-          style={{
-            left: textCss.left,
-            top: textCss.top,
-            width: textCss.width,
-            height: textCss.height,
-            font: textFont(textCss.size),
-            color: text.color,
-            padding: textCss.size * 0.28,
-            lineHeight: 1.25,
-            caretColor: text.color,
-          }}
-        />
+            onBlur={commitText}
+            onKeyDown={(event) => {
+              event.stopPropagation()
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault()
+                commitText()
+              } else if (event.key === 'Escape') {
+                event.preventDefault()
+                setText(null)
+              }
+            }}
+            className="block resize-none overflow-hidden border-0 bg-transparent outline-none placeholder:text-white/50"
+            style={{
+              width: textCss.width,
+              height: textCss.height,
+              font: textFont(textCss.size),
+              color: text.color,
+              padding: textCss.size * 0.28,
+              lineHeight: 1.25,
+              caretColor: text.color,
+            }}
+          />
+        </div>
       )}
 
       {phase === 'editing' && session.mode !== 'text' && (
@@ -768,6 +837,7 @@ const Editor = ({ session }: { session: LoadedSession }) => {
           onColor={(next) => {
             setColor(next)
             applyToSelected({ color: next })
+            if (selected === null) onMarkColor(next)
           }}
           onStroke={(next) => {
             setStroke(next)
@@ -809,8 +879,24 @@ const Editor = ({ session }: { session: LoadedSession }) => {
 
       {phase === 'idle' && (
         <div className="pointer-events-none absolute inset-x-0 top-6 flex justify-center">
-          <div className="rounded-panel border border-hud-line bg-hud px-3.5 py-2 text-[13px] text-white shadow-float">
-            {t(hint)}
+          <div className="flex items-center gap-4 rounded-panel border border-hud-line bg-hud py-2 pr-2 pl-3.5 text-[13px] text-white shadow-float">
+            <span>{t(hint)}</span>
+            <span className="flex items-center gap-3 border-l border-hud-line pl-3 text-[12px] text-hud-muted">
+              {session.mode === 'area' && (
+                <span className="flex items-center gap-1.5">
+                  <kbd className="rounded-[4px] border border-hud-line px-1.5 font-mono text-[11px] text-white">
+                    Enter
+                  </kbd>
+                  {t('overlay.fullScreen')}
+                </span>
+              )}
+              <span className="flex items-center gap-1.5">
+                <kbd className="rounded-[4px] border border-hud-line px-1.5 font-mono text-[11px] text-white">
+                  Esc
+                </kbd>
+                {t('overlay.exit')}
+              </span>
+            </span>
           </div>
         </div>
       )}
@@ -835,8 +921,20 @@ const Editor = ({ session }: { session: LoadedSession }) => {
   )
 }
 
-export const OverlayWindow = () => {
+type OverlayWindowProps = {
+  markColor: string
+  onMarkColor: (color: string) => void
+}
+
+export const OverlayWindow = ({ markColor, onMarkColor }: OverlayWindowProps) => {
   const session = useOverlaySession()
   if (!session) return null
-  return <Editor key={session.session} session={session} />
+  return (
+    <Editor
+      key={session.session}
+      session={session}
+      markColor={markColor}
+      onMarkColor={onMarkColor}
+    />
+  )
 }

@@ -1,3 +1,4 @@
+export { ColorChoice } from './ColorChoice'
 export { ColorPicker } from './ColorPicker'
 export { Credit } from './Credit'
 export { Logo } from './Logo'

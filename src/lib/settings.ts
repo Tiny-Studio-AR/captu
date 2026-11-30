@@ -15,6 +15,7 @@ export type Settings = {
   shortcutScroll: string
   shortcutNote: string
   onboarded: boolean
+  markColor: string
   version: number
 }
 
@@ -29,6 +30,7 @@ export const defaultSettings: Settings = {
   shortcutScroll: 'CommandOrControl+Alt+D',
   shortcutNote: 'CommandOrControl+Alt+N',
   onboarded: false,
+  markColor: '#FF3B30',
   version: 2,
 }
 

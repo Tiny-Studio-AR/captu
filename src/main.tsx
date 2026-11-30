@@ -48,7 +48,12 @@ const App = () => {
   return (
     <I18nContext.Provider value={t}>
       <TooltipProvider>
-        {view === 'overlay' && <OverlayWindow />}
+        {view === 'overlay' && (
+          <OverlayWindow
+            markColor={settings.markColor}
+            onMarkColor={(markColor) => update({ markColor })}
+          />
+        )}
         {view === 'pin' && <PinWindow />}
         {view === 'stash' && <StashWindow />}
         {view === 'note' && <NoteWindow />}

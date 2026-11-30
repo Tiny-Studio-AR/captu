@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 const CELLS = 11
-const CELL = 12
+const CELL = 14
 const SIZE = CELLS * CELL
 
 type LoupeProps = {
@@ -43,12 +43,12 @@ export const Loupe = ({ source, x, y, hex, left, top, copyHint }: LoupeProps) =>
 
   return (
     <div
-      className="pointer-events-none absolute z-30 w-[132px] overflow-hidden rounded-panel border border-hud-line bg-hud shadow-float"
+      className="pointer-events-none absolute z-30 w-[154px] overflow-hidden rounded-panel border border-hud-line bg-hud shadow-float"
       style={{ left, top }}
     >
       <canvas ref={ref} width={SIZE} height={SIZE} className="block" />
       <div className="flex items-center justify-between gap-2 px-2 py-1.5 font-mono text-[11px] tabular-nums">
-        <span className="text-hud-muted">
+        <span className="whitespace-nowrap text-hud-muted">
           {x}, {y}
         </span>
         <span className="flex items-center gap-1.5 text-white">

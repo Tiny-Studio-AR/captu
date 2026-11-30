@@ -73,8 +73,9 @@ const pixelate = (
   ctx.restore()
 }
 
-export const textFont = (size: number) =>
-  `600 ${size}px 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif`
+export const textFont = (size: number) => `600 ${size}px ${markFont}`
+
+export const markFont = `'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif`
 
 let measureCtx: CanvasRenderingContext2D | null = null
 
@@ -254,7 +255,7 @@ export const drawShape = (
       ctx.arc(shape.at.x, shape.at.y, radius, 0, Math.PI * 2)
       ctx.fill()
       ctx.fillStyle = contrastFor(shape.color)
-      ctx.font = `700 ${Math.round(radius * 1.1)}px 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif`
+      ctx.font = `700 ${Math.round(radius * 1.1)}px ${markFont}`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       ctx.fillText(String(shape.n), shape.at.x, shape.at.y + radius * 0.06)
