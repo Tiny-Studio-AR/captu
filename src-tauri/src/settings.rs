@@ -96,3 +96,18 @@ pub fn display_shortcut(shortcut: &str) -> String {
         .collect::<Vec<_>>()
         .join("+")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::display_shortcut;
+
+    #[test]
+    fn shortcuts_read_like_the_keyboard() {
+        assert_eq!(display_shortcut("CommandOrControl+Alt+A"), "Ctrl+Alt+A");
+        assert_eq!(display_shortcut("PrintScreen"), "Impr Pant");
+        assert_eq!(
+            display_shortcut("Control+Shift+PrintScreen"),
+            "Ctrl+Shift+Impr Pant"
+        );
+    }
+}

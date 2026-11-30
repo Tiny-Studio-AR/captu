@@ -242,3 +242,37 @@ pub fn open_note<R: Runtime>(app: &AppHandle<R>) {
     let _ = window.show();
     let _ = window.set_focus();
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use image::Rgba;
+
+    #[test]
+    fn a_second_save_in_the_same_second_keeps_both_files() {
+        let folder = std::env::temp_dir().join(format!("captu-test-save-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir_all(&folder).unwrap();
+
+        let first = unique_path(&folder, "Captu", "png");
+        std::fs::write(&first, b"1").unwrap();
+        let second = unique_path(&folder, "Captu", "png");
+        std::fs::write(&second, b"2").unwrap();
+        let third = unique_path(&folder, "Captu", "png");
+
+        assert_eq!(first.file_name().unwrap(), "Captu.png");
+        assert_eq!(second.file_name().unwrap(), "Captu (2).png");
+        assert_eq!(third.file_name().unwrap(), "Captu (3).png");
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn encodes_png_and_jpg_at_the_same_size() {
+        let image = RgbaImage::from_pixel(8, 6, Rgba([22, 22, 29, 255]));
+        for format in [ImageFormat::Png, ImageFormat::Jpg] {
+            let bytes = encode(&image, format).unwrap();
+            let decoded = image::load_from_memory(&bytes).unwrap();
+            assert_eq!((decoded.width(), decoded.height()), (8, 6));
+        }
+    }
+}
