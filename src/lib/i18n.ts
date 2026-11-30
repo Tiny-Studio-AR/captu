@@ -83,6 +83,35 @@ const es = {
   'scroll.stop': 'Listo',
   'scroll.escHint': 'Esc para terminar',
   'pin.close': 'Cerrar',
+  'welcome.title': 'Te damos la bienvenida a Captu',
+  'welcome.body':
+    'Capturá la pantalla, marcá lo importante y compartilo en segundos. Te mostramos cómo en dos pasos.',
+  'welcome.trayTitle': 'Captu vive en la bandeja',
+  'welcome.trayBody':
+    'Queda abajo a la derecha, al lado del reloj. Un clic en el ícono abre la captura y con clic derecho ves todas las opciones.',
+  'welcome.trayHint':
+    '¿No lo ves? Tocá la flechita de la barra y arrastrá el ícono de Captu afuera para tenerlo siempre a mano.',
+  'welcome.tryTitle': 'Hacé tu primera captura',
+  'welcome.try1': 'Tocá',
+  'welcome.try2': 'Arrastrá sobre lo que quieras mostrar.',
+  'welcome.try3': 'Marcá si hace falta, tocá Copiar y pegalo donde quieras con',
+  'welcome.autostart': 'Abrir Captu al iniciar Windows',
+  'welcome.start': 'Empezar',
+  'welcome.next': 'Siguiente',
+  'welcome.back': 'Atrás',
+  'welcome.skip': 'Saltar',
+  'welcome.toSettings': 'Ver ajustes',
+  'welcome.tryNow': 'Probar ahora',
+  'overlay.firstHint': 'Elegí una herramienta para marcar. Enter copia, Esc cancela.',
+  'toast.copied': 'Captura copiada',
+  'toast.copiedBody': 'Pegala donde quieras con Ctrl + V',
+  'toast.saved': 'Captura guardada',
+  'toast.savedBody': '{file} · Clic para verla',
+  'toast.stashed': 'Guardada en el baúl',
+  'toast.stashedBody': '{n} en el baúl · Clic para abrirlo',
+  'toast.noted': 'Nota guardada en el baúl',
+  'toast.scrolled': 'Captura con scroll lista',
+  'toast.scrolledBody': '{n} px · Copiada y guardada en el baúl',
 } as const
 
 export type MessageKey = keyof typeof es
@@ -169,6 +198,35 @@ const en: Record<MessageKey, string> = {
   'scroll.stop': 'Done',
   'scroll.escHint': 'Esc to finish',
   'pin.close': 'Close',
+  'welcome.title': 'Welcome to Captu',
+  'welcome.body':
+    'Capture your screen, mark what matters and share it in seconds. Here is how, in two steps.',
+  'welcome.trayTitle': 'Captu lives in the tray',
+  'welcome.trayBody':
+    'Look at the bottom right, next to the clock. Click the icon to start a capture, right click to see every option.',
+  'welcome.trayHint':
+    'Can’t see it? Click the small arrow in the taskbar and drag the Captu icon out to keep it at hand.',
+  'welcome.tryTitle': 'Take your first capture',
+  'welcome.try1': 'Press',
+  'welcome.try2': 'Drag over what you want to show.',
+  'welcome.try3': 'Mark it up if needed, click Copy and paste it anywhere with',
+  'welcome.autostart': 'Open Captu when Windows starts',
+  'welcome.start': 'Get started',
+  'welcome.next': 'Next',
+  'welcome.back': 'Back',
+  'welcome.skip': 'Skip',
+  'welcome.toSettings': 'See settings',
+  'welcome.tryNow': 'Try it now',
+  'overlay.firstHint': 'Pick a tool to mark it up. Enter copies, Esc cancels.',
+  'toast.copied': 'Capture copied',
+  'toast.copiedBody': 'Paste it anywhere with Ctrl + V',
+  'toast.saved': 'Capture saved',
+  'toast.savedBody': '{file} · Click to show it',
+  'toast.stashed': 'Saved to the stash',
+  'toast.stashedBody': '{n} in the stash · Click to open it',
+  'toast.noted': 'Note saved to the stash',
+  'toast.scrolled': 'Scrolling capture ready',
+  'toast.scrolledBody': '{n} px · Copied and saved to the stash',
 }
 
 export const resolveLanguage = (language: Language): 'es' | 'en' =>

@@ -109,6 +109,7 @@ fn build_overlay<R: Runtime>(app: &AppHandle<R>, index: usize) -> tauri::Result<
     .skip_taskbar(true)
     .resizable(false)
     .shadow(false)
+    .transparent(true)
     .visible(false)
     .build()
 }

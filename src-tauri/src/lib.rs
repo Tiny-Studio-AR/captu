@@ -50,6 +50,10 @@ pub fn run() {
             commands::pin_close,
             commands::output_folder,
             commands::open_stash,
+            commands::toast_current,
+            commands::main_ready,
+            commands::toast_hide,
+            commands::show_toast,
             commands::apply_settings,
             commands::start_scroll,
             commands::stop_scroll,
@@ -59,9 +63,6 @@ pub fn run() {
             tray::create(&handle)?;
             shortcuts::register(&handle);
             capture::prewarm_overlays(&handle);
-            if !std::env::args().any(|a| a == "--hidden") {
-                tray::show_settings(&handle);
-            }
             Ok(())
         })
         .on_window_event(|window, event| {

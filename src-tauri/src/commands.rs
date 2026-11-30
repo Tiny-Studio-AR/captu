@@ -1,3 +1,5 @@
+use std::sync::atomic::Ordering;
+
 use image::RgbaImage;
 use serde::Serialize;
 use tauri::ipc::{InvokeBody, Request};
@@ -5,7 +7,7 @@ use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, WebviewWindow};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
 use crate::capture::{self, OverlaySession};
-use crate::state::{AppState, CaptureMode};
+use crate::state::{AppState, CaptureMode, ToastPayload};
 use crate::{ocr, output, scroll, settings, shortcuts};
 
 #[tauri::command]
@@ -79,13 +81,19 @@ pub async fn finish_capture(app: AppHandle, request: Request<'_>) -> Result<Fini
     let monitor: usize = header_num(&request, "x-monitor").unwrap_or(0);
     let left: i32 = header_num(&request, "x-left").unwrap_or(0);
     let top: i32 = header_num(&request, "x-top").unwrap_or(0);
-    let (origin, scale) = {
+    let (origin, scale, area) = {
         let state = app.state::<AppState>();
         let frames = state.frames.lock().unwrap();
         frames
             .get(monitor)
-            .map(|f| ((f.x, f.y), f.scale))
-            .unwrap_or(((0, 0), 1.0))
+            .map(|f| {
+                (
+                    (f.x, f.y),
+                    f.scale,
+                    Some((f.x, f.y, f.image.width(), f.image.height())),
+                )
+            })
+            .unwrap_or(((0, 0), 1.0, None))
     };
 
     capture::end(&app);
@@ -93,15 +101,26 @@ pub async fn finish_capture(app: AppHandle, request: Request<'_>) -> Result<Fini
 
     let mut path = None;
     match action.as_str() {
-        "save" => path = Some(output::save_image(&app, &image)?.display().to_string()),
+        "save" => {
+            let saved = output::save_image(&app, &image)?.display().to_string();
+            output::toast(&app, "saved", Some(saved.clone()), area);
+            path = Some(saved);
+        }
         "pin" => output::open_pin(
             &app,
             image,
             PhysicalPosition::new(origin.0 + left, origin.1 + top),
             scale,
         )?,
-        "stash" => output::stash_capture(&app, image),
-        _ => output::copy_image(&app, &image)?,
+        "stash" => {
+            output::stash_capture(&app, image);
+            let count = output::stash_count(&app).to_string();
+            output::toast(&app, "stashed", Some(count), area);
+        }
+        _ => {
+            output::copy_image(&app, &image)?;
+            output::toast(&app, "copied", None, area);
+        }
     }
     Ok(FinishResult { text: None, path })
 }
@@ -109,14 +128,46 @@ pub async fn finish_capture(app: AppHandle, request: Request<'_>) -> Result<Fini
 pub fn capture_screen_to_file(app: &AppHandle) -> Result<(), String> {
     let monitor = capture::monitor_under_cursor(app).ok_or("No se encontró el monitor")?;
     let image = capture::capture_monitor(&monitor)?;
-    output::save_image(app, &image)?;
+    let saved = output::save_image(app, &image)?.display().to_string();
     output::shutter(app);
+    let area = (
+        monitor.x().unwrap_or(0),
+        monitor.y().unwrap_or(0),
+        monitor.width().unwrap_or(0),
+        monitor.height().unwrap_or(0),
+    );
+    output::toast(app, "saved", Some(saved), Some(area));
     Ok(())
 }
 
 #[tauri::command]
 pub async fn capture_screen(app: AppHandle) -> Result<(), String> {
     capture_screen_to_file(&app)
+}
+
+#[tauri::command]
+pub fn main_ready(app: AppHandle, window: WebviewWindow) {
+    let started_hidden = std::env::args().any(|a| a == "--hidden");
+    let state = app.state::<AppState>();
+    if !started_hidden && !state.main_shown.swap(true, Ordering::SeqCst) {
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+}
+
+#[tauri::command]
+pub fn toast_current(app: AppHandle) -> Option<ToastPayload> {
+    app.state::<AppState>().toast.lock().unwrap().clone()
+}
+
+#[tauri::command]
+pub fn toast_hide(window: WebviewWindow) {
+    let _ = window.hide();
+}
+
+#[tauri::command]
+pub fn show_toast(app: AppHandle, kind: String, detail: Option<String>) {
+    output::toast(&app, &kind, detail, None);
 }
 
 #[derive(Serialize)]
@@ -236,6 +287,8 @@ pub fn stash_set_note(app: AppHandle, id: u32, note: String) {
 pub fn stash_add_note(app: AppHandle, note: String) {
     if !note.trim().is_empty() {
         output::push_stash(&app, None, note);
+        let count = output::stash_count(&app).to_string();
+        output::toast(&app, "noted", Some(count), None);
     }
 }
 

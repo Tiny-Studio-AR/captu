@@ -14,6 +14,7 @@ export type Settings = {
   shortcutText: string
   shortcutScroll: string
   shortcutNote: string
+  onboarded: boolean
   version: number
 }
 
@@ -27,6 +28,7 @@ export const defaultSettings: Settings = {
   shortcutText: 'CommandOrControl+Alt+T',
   shortcutScroll: 'CommandOrControl+Alt+D',
   shortcutNote: 'CommandOrControl+Alt+N',
+  onboarded: false,
   version: 2,
 }
 

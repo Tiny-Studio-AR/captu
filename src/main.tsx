@@ -1,5 +1,6 @@
 import { StrictMode, useEffect, useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
+import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { I18nContext, resolveLanguage, translate } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
@@ -11,6 +12,8 @@ import { NoteWindow } from '@/windows/note/NoteWindow'
 import { StashWindow } from '@/windows/stash/StashWindow'
 import { ScrollHud } from '@/windows/scroll/ScrollHud'
 import { SettingsWindow } from '@/windows/settings/SettingsWindow'
+import { ToastWindow } from '@/windows/toast/ToastWindow'
+import { WelcomeWindow } from '@/windows/welcome/WelcomeWindow'
 import './styles.css'
 
 const view = new URLSearchParams(location.search).get('view') ?? 'settings'
@@ -31,6 +34,10 @@ const App = () => {
   }, [])
 
   useEffect(() => {
+    if (view === 'settings' && settings) requestAnimationFrame(() => invoke('main_ready'))
+  }, [settings !== null]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
     document.documentElement.lang = resolveLanguage(settings?.language ?? 'auto')
     window.addEventListener('focus', reload)
     return () => window.removeEventListener('focus', reload)
@@ -46,15 +53,28 @@ const App = () => {
         {view === 'stash' && <StashWindow />}
         {view === 'note' && <NoteWindow />}
         {view === 'scroll' && <ScrollHud />}
-        {view === 'settings' && <SettingsWindow settings={settings} update={update} />}
+        {view === 'toast' && <ToastWindow />}
+        {view === 'settings' &&
+          (settings.onboarded ? (
+            <SettingsWindow settings={settings} update={update} />
+          ) : (
+            <WelcomeWindow settings={settings} update={update} />
+          ))}
       </TooltipProvider>
     </I18nContext.Provider>
   )
 }
 
-if (view === 'overlay' || view === 'pin' || view === 'scroll') {
+const backgrounds: Record<string, string> = {
+  overlay: 'transparent',
+  toast: 'transparent',
+  pin: '#000',
+  scroll: '#1c1c22',
+}
+
+if (view in backgrounds) {
   document.documentElement.style.background = 'transparent'
-  document.body.style.background = view === 'scroll' ? '#1c1c22' : '#000'
+  document.body.style.background = backgrounds[view]
 }
 
 createRoot(document.getElementById('root')!).render(

@@ -31,6 +31,14 @@ pub struct Frame {
     pub windows: Vec<WindowRect>,
 }
 
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ToastPayload {
+    pub id: u32,
+    pub kind: String,
+    pub detail: Option<String>,
+}
+
 pub struct StashItem {
     pub id: u32,
     pub created: i64,
@@ -47,6 +55,8 @@ pub struct AppState {
     pub pins: Mutex<HashMap<u32, RgbaImage>>,
     pub stash: Mutex<Vec<StashItem>>,
     pub scroll_stop: AtomicBool,
+    pub main_shown: AtomicBool,
+    pub toast: Mutex<Option<ToastPayload>>,
     next_id: AtomicU32,
 }
 

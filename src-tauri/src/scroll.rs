@@ -221,7 +221,9 @@ fn finish(app: &AppHandle, result: Option<RgbaImage>) {
     if let Some(image) = result {
         let _ = output::copy_image(app, &image);
         output::shutter(app);
+        let height = image.height().to_string();
         output::stash_capture(app, image);
+        output::toast(app, "scrolled", Some(height), None);
     }
 }
 

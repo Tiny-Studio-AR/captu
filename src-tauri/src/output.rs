@@ -11,7 +11,67 @@ use tauri::{
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
 use crate::settings::{self, ImageFormat};
-use crate::state::{AppState, StashItem};
+use crate::state::{AppState, StashItem, ToastPayload};
+
+/// Área del monitor (x, y, ancho, alto) en píxeles físicos.
+pub type Area = (i32, i32, u32, u32);
+
+pub fn toast<R: Runtime>(
+    app: &AppHandle<R>,
+    kind: &str,
+    detail: Option<String>,
+    area: Option<Area>,
+) {
+    let state = app.state::<AppState>();
+    let payload = ToastPayload {
+        id: state.next_id(),
+        kind: kind.into(),
+        detail,
+    };
+    *state.toast.lock().unwrap() = Some(payload.clone());
+
+    let window = match app.get_webview_window("toast") {
+        Some(window) => window,
+        None => match WebviewWindowBuilder::new(
+            app,
+            "toast",
+            WebviewUrl::App("index.html?view=toast".into()),
+        )
+        .title("Captu")
+        .decorations(false)
+        .transparent(true)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .resizable(false)
+        .shadow(false)
+        .focused(false)
+        .focusable(false)
+        .inner_size(420.0, 96.0)
+        .visible(false)
+        .build()
+        {
+            Ok(window) => window,
+            Err(_) => return,
+        },
+    };
+
+    let area = area.or_else(|| {
+        let monitor = app.primary_monitor().ok().flatten()?;
+        let (p, s) = (monitor.position(), monitor.size());
+        Some((p.x, p.y, s.width, s.height))
+    });
+    if let Some((x, y, width, height)) = area {
+        let scale = window.scale_factor().unwrap_or(1.0);
+        let w = (420.0 * scale) as i32;
+        let h = (96.0 * scale) as i32;
+        let _ = window.set_position(PhysicalPosition::new(
+            x + width as i32 / 2 - w / 2,
+            y + height as i32 - h - (64.0 * scale) as i32,
+        ));
+    }
+    let _ = window.show();
+    let _ = app.emit_to("toast", "toast", payload);
+}
 
 pub fn copy_image<R: Runtime>(app: &AppHandle<R>, image: &RgbaImage) -> Result<(), String> {
     let data = Image::new(image.as_raw(), image.width(), image.height());
@@ -102,7 +162,10 @@ pub fn open_pin<R: Runtime>(
 
 pub fn stash_capture<R: Runtime>(app: &AppHandle<R>, image: RgbaImage) {
     push_stash(app, Some(image), String::new());
-    show_stash(app);
+}
+
+pub fn stash_count<R: Runtime>(app: &AppHandle<R>) -> usize {
+    app.state::<AppState>().stash.lock().unwrap().len()
 }
 
 pub fn push_stash<R: Runtime>(app: &AppHandle<R>, image: Option<RgbaImage>, note: String) {

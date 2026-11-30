@@ -100,6 +100,7 @@ const Editor = ({ session }: { session: LoadedSession }) => {
   const [text, setText] = useState<TextDraft | null>(null)
   const [toast, setToast] = useState<{ icon: React.ReactNode; message: string } | null>(null)
   const [toolbarSize, setToolbarSize] = useState({ width: 0, height: 44 })
+  const [uses] = useState(() => Number(localStorage.getItem('captu.uses') ?? 0))
 
   const toPhysical = useCallback((p: Point): Point => ({ x: p.x * ratio, y: p.y * ratio }), [ratio])
   const physicalStroke = strokeSizes[stroke] * ratio
@@ -253,6 +254,7 @@ const Editor = ({ session }: { session: LoadedSession }) => {
         top: physicalSelection.y,
       }
       setPhase('busy')
+      localStorage.setItem('captu.uses', String(uses + 1))
       if (action !== 'ocr') {
         await ipc.finishCapture(render(pending), meta).catch(() => ipc.cancelCapture())
         return
@@ -270,7 +272,7 @@ const Editor = ({ session }: { session: LoadedSession }) => {
         flash(<ScanText />, t('overlay.noText'), () => ipc.cancelCapture())
       }
     },
-    [physicalSelection, text, textShape, session.monitor, render, flash, t],
+    [physicalSelection, text, textShape, session.monitor, render, flash, t, uses],
   )
 
   const startScroll = useCallback(() => {
@@ -771,6 +773,21 @@ const Editor = ({ session }: { session: LoadedSession }) => {
           onScroll={startScroll}
           onCancel={() => ipc.cancelCapture()}
         />
+      )}
+
+      {phase === 'editing' && session.mode === 'area' && uses < 3 && toolbarStyle && !tool && (
+        <div
+          className="pointer-events-none absolute z-40 animate-toast rounded-control border border-hud-line bg-hud px-3 py-1.5 text-[12px] text-hud-text shadow-float"
+          style={{
+            left: toolbarStyle.left,
+            top:
+              Number(toolbarStyle.top) + toolbarSize.height + 40 < viewH
+                ? Number(toolbarStyle.top) + toolbarSize.height + 6
+                : Number(toolbarStyle.top) - 34,
+          }}
+        >
+          {t('overlay.firstHint')}
+        </div>
       )}
 
       {showLoupe && pointer.x >= 0 && (

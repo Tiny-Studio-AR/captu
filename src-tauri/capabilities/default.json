@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Permisos de las ventanas de Captu",
-  "windows": ["main", "stash", "note", "overlay-*", "pin-*", "scroll-hud"],
+  "windows": ["main", "stash", "note", "toast", "overlay-*", "pin-*", "scroll-hud"],
   "permissions": [
     "core:default",
     "core:window:allow-close",
@@ -14,6 +14,7 @@
     "core:window:allow-set-focus",
     "opener:default",
     "opener:allow-open-path",
+    "opener:allow-reveal-item-in-dir",
     "store:default",
     "clipboard-manager:allow-write-text",
     "dialog:allow-open",
