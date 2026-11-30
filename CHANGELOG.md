@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- First update delivered through the in-app notice. Nothing else changes.
+
 ## 0.1.0
 
 First public version.

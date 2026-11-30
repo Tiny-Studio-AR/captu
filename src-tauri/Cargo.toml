@@ -1,6 +1,6 @@
 [package]
 name = "captu"
-version = "0.1.0"
+version = "0.1.1"
 description = "Capturas de pantalla con marcado, de Tiny Studio"
 authors = ["Tiny Studio <https://tinystudioar.com>"]
 license = "Apache-2.0"
