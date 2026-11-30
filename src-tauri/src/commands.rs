@@ -166,7 +166,7 @@ pub fn toast_hide(window: WebviewWindow) {
 }
 
 #[tauri::command]
-pub fn show_toast(app: AppHandle, kind: String, detail: Option<String>) {
+pub async fn show_toast(app: AppHandle, kind: String, detail: Option<String>) {
     output::toast(&app, &kind, detail, None);
 }
 
@@ -284,7 +284,7 @@ pub fn stash_set_note(app: AppHandle, id: u32, note: String) {
 }
 
 #[tauri::command]
-pub fn stash_add_note(app: AppHandle, note: String) {
+pub async fn stash_add_note(app: AppHandle, note: String) {
     if !note.trim().is_empty() {
         output::push_stash(&app, None, note);
         let count = output::stash_count(&app).to_string();
@@ -312,17 +312,17 @@ pub fn stash_clear(app: AppHandle) {
 }
 
 #[tauri::command]
-pub fn open_note(app: AppHandle) {
+pub async fn open_note(app: AppHandle) {
     output::open_note(&app);
 }
 
 #[tauri::command]
-pub fn close_note(window: WebviewWindow) {
+pub async fn close_note(window: WebviewWindow) {
     let _ = window.destroy();
 }
 
 #[tauri::command]
-pub fn pin_close(app: AppHandle, window: WebviewWindow) {
+pub async fn pin_close(app: AppHandle, window: WebviewWindow) {
     if let Some(id) = window
         .label()
         .strip_prefix("pin-")
@@ -334,7 +334,7 @@ pub fn pin_close(app: AppHandle, window: WebviewWindow) {
 }
 
 #[tauri::command]
-pub fn open_stash(app: AppHandle) {
+pub async fn open_stash(app: AppHandle) {
     output::show_stash(&app);
 }
 

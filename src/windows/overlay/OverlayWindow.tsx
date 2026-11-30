@@ -470,6 +470,7 @@ const Editor = ({ session }: { session: LoadedSession }) => {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLTextAreaElement || event.defaultPrevented) return
       if (text) {
         if (event.key === 'Escape') setText(null)
         return
@@ -727,9 +728,13 @@ const Editor = ({ session }: { session: LoadedSession }) => {
           }
           onBlur={commitText}
           onKeyDown={(event) => {
+            event.stopPropagation()
             if (event.key === 'Enter' && !event.shiftKey) {
               event.preventDefault()
               commitText()
+            } else if (event.key === 'Escape') {
+              event.preventDefault()
+              setText(null)
             }
           }}
           className="absolute z-30 resize-none overflow-hidden rounded-[4px] border-0 bg-transparent outline-1 outline-white/80 outline-dashed placeholder:text-white/50"
