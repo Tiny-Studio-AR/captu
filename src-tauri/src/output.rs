@@ -1,0 +1,178 @@
+use std::io::Cursor;
+use std::path::PathBuf;
+
+use image::codecs::jpeg::JpegEncoder;
+use image::{DynamicImage, ImageFormat as Codec, RgbaImage};
+use tauri::image::Image;
+use tauri::{
+    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, Runtime, WebviewUrl,
+    WebviewWindowBuilder,
+};
+use tauri_plugin_clipboard_manager::ClipboardExt;
+
+use crate::settings::{self, ImageFormat};
+use crate::state::{AppState, StashItem};
+
+pub fn copy_image<R: Runtime>(app: &AppHandle<R>, image: &RgbaImage) -> Result<(), String> {
+    let data = Image::new(image.as_raw(), image.width(), image.height());
+    app.clipboard()
+        .write_image(&data)
+        .map_err(|e| e.to_string())
+}
+
+pub fn encode(image: &RgbaImage, format: ImageFormat) -> Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    match format {
+        ImageFormat::Png => image
+            .write_to(&mut Cursor::new(&mut bytes), Codec::Png)
+            .map_err(|e| e.to_string())?,
+        ImageFormat::Jpg => {
+            let rgb = DynamicImage::ImageRgba8(image.clone()).to_rgb8();
+            JpegEncoder::new_with_quality(&mut bytes, 92)
+                .encode_image(&rgb)
+                .map_err(|e| e.to_string())?
+        }
+    }
+    Ok(bytes)
+}
+
+fn unique_path(folder: &std::path::Path, stem: &str, ext: &str) -> PathBuf {
+    let mut path = folder.join(format!("{stem}.{ext}"));
+    let mut n = 2;
+    while path.exists() {
+        path = folder.join(format!("{stem} ({n}).{ext}"));
+        n += 1;
+    }
+    path
+}
+
+pub fn save_image<R: Runtime>(app: &AppHandle<R>, image: &RgbaImage) -> Result<PathBuf, String> {
+    let settings = settings::load(app);
+    let folder = settings::output_folder(app, &settings);
+    std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+    let stem = format!("Captu {}", chrono::Local::now().format("%Y-%m-%d %H.%M.%S"));
+    let ext = match settings.format {
+        ImageFormat::Png => "png",
+        ImageFormat::Jpg => "jpg",
+    };
+    let path = unique_path(&folder, &stem, ext);
+    std::fs::write(&path, encode(image, settings.format)?).map_err(|e| e.to_string())?;
+    Ok(path)
+}
+
+pub fn shutter<R: Runtime>(app: &AppHandle<R>) {
+    if settings::load(app).sound {
+        let _ = app.emit_to("main", "shutter", ());
+    }
+}
+
+pub fn open_pin<R: Runtime>(
+    app: &AppHandle<R>,
+    image: RgbaImage,
+    position: PhysicalPosition<i32>,
+    scale: f32,
+) -> Result<(), String> {
+    let state = app.state::<AppState>();
+    let id = state.next_id();
+    let size = LogicalSize::new(
+        image.width() as f64 / scale as f64,
+        image.height() as f64 / scale as f64,
+    );
+    state.pins.lock().unwrap().insert(id, image);
+    let window = WebviewWindowBuilder::new(
+        app,
+        format!("pin-{id}"),
+        WebviewUrl::App(format!("index.html?view=pin&id={id}").into()),
+    )
+    .title("Captu")
+    .decorations(false)
+    .always_on_top(true)
+    .skip_taskbar(true)
+    .resizable(false)
+    .shadow(true)
+    .visible(false)
+    .inner_size(size.width, size.height)
+    .build()
+    .map_err(|e| e.to_string())?;
+    let _ = window.set_position(position);
+    let _ = window.show();
+    let _ = window.set_focus();
+    Ok(())
+}
+
+pub fn stash_capture<R: Runtime>(app: &AppHandle<R>, image: RgbaImage) {
+    push_stash(app, Some(image), String::new());
+    show_stash(app);
+}
+
+pub fn push_stash<R: Runtime>(app: &AppHandle<R>, image: Option<RgbaImage>, note: String) {
+    let state = app.state::<AppState>();
+    let id = state.next_id();
+    state.stash.lock().unwrap().push(StashItem {
+        id,
+        created: chrono::Local::now().timestamp_millis(),
+        image,
+        note,
+    });
+    let _ = app.emit("stash-changed", ());
+}
+
+pub fn show_stash<R: Runtime>(app: &AppHandle<R>) {
+    let title = if settings::is_spanish(&settings::load(app)) {
+        "Baúl"
+    } else {
+        "Stash"
+    };
+    let window = match app.get_webview_window("stash") {
+        Some(window) => window,
+        None => match WebviewWindowBuilder::new(
+            app,
+            "stash",
+            WebviewUrl::App("index.html?view=stash".into()),
+        )
+        .title(title)
+        .inner_size(400.0, 600.0)
+        .min_inner_size(340.0, 380.0)
+        .always_on_top(true)
+        .visible(false)
+        .build()
+        {
+            Ok(window) => window,
+            Err(_) => return,
+        },
+    };
+    let _ = window.set_title(title);
+    let _ = window.show();
+    let _ = window.set_focus();
+}
+
+pub fn open_note<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(window) = app.get_webview_window("note") {
+        let _ = window.show();
+        let _ = window.set_focus();
+        return;
+    }
+    let Ok(window) =
+        WebviewWindowBuilder::new(app, "note", WebviewUrl::App("index.html?view=note".into()))
+            .title("Captu")
+            .decorations(false)
+            .always_on_top(true)
+            .skip_taskbar(true)
+            .resizable(false)
+            .shadow(true)
+            .inner_size(340.0, 220.0)
+            .visible(false)
+            .build()
+    else {
+        return;
+    };
+    if let Ok(cursor) = app.cursor_position() {
+        let scale = window.scale_factor().unwrap_or(1.0);
+        let _ = window.set_position(PhysicalPosition::new(
+            cursor.x as i32 - (170.0 * scale) as i32,
+            cursor.y as i32 - (40.0 * scale) as i32,
+        ));
+    }
+    let _ = window.show();
+    let _ = window.set_focus();
+}
