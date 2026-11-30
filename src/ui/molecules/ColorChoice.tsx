@@ -26,7 +26,7 @@ export const ColorChoice = ({ value, onChange, label }: ColorChoiceProps) => (
           aria-label={color}
           onClick={() => onChange(color)}
           className={cn(
-            'flex size-7 items-center justify-center rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] transition-shadow duration-100',
+            'flex size-7 items-center justify-center rounded-full shadow-[inset_0_0_0_1px_rgb(128_128_128/0.45)] transition-shadow duration-100',
             selected && 'ring-2 ring-text ring-offset-2 ring-offset-canvas',
           )}
           style={{ background: color }}

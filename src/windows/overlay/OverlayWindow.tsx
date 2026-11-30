@@ -113,6 +113,7 @@ const Editor = ({
   const [toast, setToast] = useState<{ icon: React.ReactNode; message: string } | null>(null)
   const [toolbarSize, setToolbarSize] = useState({ width: 0, height: 44 })
   const [uses] = useState(() => Number(localStorage.getItem('captu.uses') ?? 0))
+  const [picking, setPicking] = useState(false)
 
   const toPhysical = useCallback((p: Point): Point => ({ x: p.x * ratio, y: p.y * ratio }), [ratio])
   const physicalStroke = strokeSizes[stroke] * ratio
@@ -352,6 +353,15 @@ const Editor = ({
     [selected, shapes, commit, ratio],
   )
 
+  const chooseColor = useCallback(
+    (next: string) => {
+      setColor(next)
+      applyToSelected({ color: next })
+      if (selected === null) onMarkColor(next)
+    },
+    [applyToSelected, selected, onMarkColor],
+  )
+
   const onMouseDown = (event: React.MouseEvent) => {
     if (event.button === 2) {
       event.preventDefault()
@@ -370,6 +380,12 @@ const Editor = ({
     }
     if (event.button !== 0) return
     const p = { x: event.clientX, y: event.clientY }
+
+    if (picking) {
+      chooseColor(pixel.hex)
+      setPicking(false)
+      return
+    }
 
     if (phase === 'idle') {
       setAnchor(p)
@@ -527,6 +543,7 @@ const Editor = ({
       const key = event.key.toLowerCase()
       const ctrl = event.ctrlKey || event.metaKey
       if (key === 'escape') {
+        if (picking) return setPicking(false)
         if (selected !== null) return setSelected(null)
         return void ipc.cancelCapture()
       }
@@ -604,6 +621,7 @@ const Editor = ({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [
+    picking,
     text,
     phase,
     pixel,
@@ -658,10 +676,10 @@ const Editor = ({
 
   const overShape = phase === 'editing' && !text && !gesture && shapeAt(pointer) !== null
   const showGuides = phase === 'idle'
-  const showLoupe = phase === 'idle' || phase === 'dragging'
+  const showLoupe = phase === 'idle' || phase === 'dragging' || picking
   const drawing = phase === 'editing' && !!tool && insideSelection(pointer)
   const cursor =
-    phase === 'editing'
+    phase === 'editing' && !picking
       ? overShape || gesture?.kind === 'shape'
         ? 'move'
         : drawing
@@ -757,8 +775,8 @@ const Editor = ({
           rect={selection}
           pixelWidth={physicalSelection.width}
           pixelHeight={physicalSelection.height}
-          editable={phase === 'editing' && !tool}
-          movable={phase === 'editing' && !tool}
+          editable={phase === 'editing' && !tool && !picking}
+          movable={phase === 'editing' && !tool && !picking}
           onMoveDown={onFrameDown}
           onHandleDown={(handle) => setGesture({ kind: 'resize', handle, origin: selection })}
         />
@@ -834,11 +852,8 @@ const Editor = ({
             setSelected(null)
             setTool(next)
           }}
-          onColor={(next) => {
-            setColor(next)
-            applyToSelected({ color: next })
-            if (selected === null) onMarkColor(next)
-          }}
+          onColor={chooseColor}
+          onPickColor={() => setPicking(true)}
           onStroke={(next) => {
             setStroke(next)
             applyToSelected({ stroke: next })
@@ -875,6 +890,14 @@ const Editor = ({
           top={loupePosition.top}
           copyHint={t('overlay.copyColor')}
         />
+      )}
+
+      {picking && (
+        <div className="pointer-events-none absolute inset-x-0 top-6 z-50 flex justify-center">
+          <div className="rounded-panel border border-hud-line bg-hud px-3.5 py-2 text-[13px] text-white shadow-float">
+            {t('overlay.pickHint')}
+          </div>
+        </div>
       )}
 
       {phase === 'idle' && (

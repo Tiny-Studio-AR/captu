@@ -1,6 +1,7 @@
 export { ColorChoice } from './ColorChoice'
 export { ColorPicker } from './ColorPicker'
 export { Credit } from './Credit'
+export { InkPicker } from './InkPicker'
 export { Logo } from './Logo'
 export { Loupe } from './Loupe'
 export { SettingRow } from './SettingRow'

@@ -19,7 +19,7 @@ import {
 import { useT } from '@/lib/i18n'
 import type { FinishAction } from '@/lib/ipc'
 import { Button, Tooltip } from '@/ui/atoms'
-import { ColorPicker, StrokePicker, ToolButton } from '@/ui/molecules'
+import { ColorPicker, InkPicker, StrokePicker, ToolButton } from '@/ui/molecules'
 import type { StrokeSize } from '@/ui/tokens'
 import type { Tool } from '@/windows/overlay/shapes'
 
@@ -56,6 +56,7 @@ type ToolbarProps = {
   onAction: (action: FinishAction) => void
   onScroll: () => void
   onCancel: () => void
+  onPickColor: () => void
   style?: React.CSSProperties
 }
 
@@ -74,6 +75,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
       onAction,
       onScroll,
       onCancel,
+      onPickColor,
       style,
     },
     ref,
@@ -117,6 +119,13 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
               </ToolButton>
             ))}
             <Divider />
+            <InkPicker
+              value={color}
+              label={t('tool.ink')}
+              pickLabel={t('overlay.pickColor')}
+              onChange={onColor}
+              onPickFromScreen={onPickColor}
+            />
             <StrokePicker value={stroke} onChange={onStroke} label={t('tool.stroke')} />
             <ColorPicker value={color} onChange={onColor} label={t('tool.color')} />
             <Divider />
