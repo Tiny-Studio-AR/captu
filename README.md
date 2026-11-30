@@ -17,11 +17,13 @@ it up and copy it. That is the whole idea.
 - **Precise selection.** Full-screen guides, a magnifier with the pixel position
   and color, the selection size in pixels, and arrow keys for one-pixel moves.
 - **Markup.** Rectangle, ellipse, line, arrow, pen, blur, text and step numbers,
-  in six colors and three stroke sizes. Everything you draw can be selected,
-  moved, recolored or deleted, and text can be edited with a double click.
+  in any color and three stroke sizes. Pick the color from a palette or straight
+  from the capture. Everything you draw can be selected, moved, resized,
+  recolored or deleted, and text can be edited with a double click.
 - **Color picker.** Press C while selecting to copy the color under the cursor.
 - **Stash.** Take several captures in a row without stopping, add a note to
-  each one, then copy, save or pin them from one place.
+  each one, then copy, save or pin them from one place. The stash is still
+  there after a restart.
 - **Quick note.** A shortcut opens a small floating note. Write it down and it
   goes to the stash.
 - **Pin to screen.** Keep a capture floating on top of everything. Resize it with
@@ -30,6 +32,7 @@ it up and copy it. That is the whole idea.
   uses the OCR engine built into Windows, nothing leaves your computer.
 - **Scrolling capture.** Select an area that scrolls and Captu stitches the whole
   page into one image. Experimental.
+- **Light and dark.** Follows Windows or stays in the one you pick.
 
 ## Privacy
 

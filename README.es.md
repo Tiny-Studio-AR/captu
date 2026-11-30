@@ -17,13 +17,15 @@ pantalla, la marcás y la copiás. Esa es toda la idea.
 - **Selección precisa.** Guías de lado a lado, lupa con la posición y el color
   del píxel, la medida de la selección y flechas para mover de a un píxel.
 - **Marcado.** Recuadro, círculo, línea, flecha, lápiz, desenfoque, texto y
-  números de paso, en seis colores y tres grosores. Todo lo que dibujás se
-  puede seleccionar, mover, cambiar de color o borrar, y el texto se edita con
-  doble clic.
+  números de paso, en cualquier color y tres grosores. El color se elige de
+  una paleta o directo de la captura. Todo lo que dibujás se puede seleccionar,
+  mover, cambiar de tamaño o de color y borrar, y el texto se edita con doble
+  clic.
 - **Cuentagotas.** Mientras elegís, la tecla C copia el color que está bajo el
   cursor.
 - **Baúl.** Sacá varias capturas seguidas sin frenar, sumale una nota a cada
-  una y después copialas, guardalas o fijalas desde un solo lugar.
+  una y después copialas, guardalas o fijalas desde un solo lugar. El baúl
+  sigue ahí después de reiniciar.
 - **Nota rápida.** Un atajo abre una notita flotante. La escribís y queda en el
   baúl.
 - **Fijar en pantalla.** Dejá una captura flotando arriba de todo. Se agranda
@@ -32,6 +34,7 @@ pantalla, la marcás y la copiás. Esa es toda la idea.
   reconocimiento que trae Windows, nada sale de tu compu.
 - **Captura con scroll.** Elegís una zona que se desplaza y Captu arma la página
   entera en una sola imagen. En prueba.
+- **Claro y oscuro.** Sigue a Windows o queda en el que elijas.
 
 ## Privacidad
 
