@@ -36,8 +36,42 @@ type Gesture =
       editOnClick: boolean
     }
   | { kind: 'text'; start: Point; origin: Point }
+  | { kind: 'handle'; index: number; grip: Grip; origin: Shape; moved: boolean }
   | { kind: 'draw' }
   | null
+
+type Grip = 'from' | 'to' | 'nw' | 'ne' | 'sw' | 'se'
+
+const gripsFor = (shape: Shape): Array<{ grip: Grip; at: Point }> => {
+  if (shape.kind === 'line' || shape.kind === 'arrow') {
+    return [
+      { grip: 'from', at: shape.from },
+      { grip: 'to', at: shape.to },
+    ]
+  }
+  if (shape.kind === 'rect' || shape.kind === 'ellipse' || shape.kind === 'blur') {
+    const r = normalize(shape.from, shape.to)
+    return [
+      { grip: 'nw', at: { x: r.x, y: r.y } },
+      { grip: 'ne', at: { x: r.x + r.width, y: r.y } },
+      { grip: 'sw', at: { x: r.x, y: r.y + r.height } },
+      { grip: 'se', at: { x: r.x + r.width, y: r.y + r.height } },
+    ]
+  }
+  return []
+}
+
+const dragGrip = (shape: Shape, grip: Grip, p: Point): Shape => {
+  if (!('from' in shape)) return shape
+  if (grip === 'from') return { ...shape, from: p }
+  if (grip === 'to') return { ...shape, to: p }
+  const r = normalize(shape.from, shape.to)
+  const left = grip.includes('w') ? p.x : r.x
+  const right = grip.includes('e') ? p.x : r.x + r.width
+  const top = grip.includes('n') ? p.y : r.y
+  const bottom = grip.includes('s') ? p.y : r.y + r.height
+  return { ...shape, from: { x: left, y: top }, to: { x: right, y: bottom } }
+}
 
 type TextDraft = { at: Point; value: string; size: number; color: string }
 
@@ -423,6 +457,7 @@ const Editor = ({
     if (tool === 'step') {
       const n = shapes.filter((s) => s.kind === 'step').length + 1
       commit([...shapes, { kind: 'step', at, n, color, stroke: physicalStroke }])
+      setSelected(shapes.length)
       return
     }
     setGesture({ kind: 'draw' })
@@ -477,6 +512,13 @@ const Editor = ({
       })
     } else if (gesture.kind === 'resize') {
       setSelection(resizeRect(gesture.origin, gesture.handle, p))
+    } else if (gesture.kind === 'handle') {
+      if (!gesture.moved) {
+        setHistory([...historyRef.current, shapesRef.current])
+        setGesture({ ...gesture, moved: true })
+      }
+      const next = dragGrip(gesture.origin, gesture.grip, toPhysical(p))
+      setShapes((s) => s.map((shape, i) => (i === gesture.index ? next : shape)))
     } else if (gesture.kind === 'text') {
       setText(
         (current) =>
@@ -523,7 +565,10 @@ const Editor = ({
           ? draft.points.length > 1
           : 'from' in draft &&
             Math.hypot(draft.to.x - draft.from.x, draft.to.y - draft.from.y) > 3 * ratio
-      if (big) commit([...shapes, draft])
+      if (big) {
+        commit([...shapes, draft])
+        setSelected(shapes.length)
+      }
       setDraft(null)
     }
     if (gesture?.kind === 'shape' && !gesture.moved && gesture.editOnClick) {
@@ -782,11 +827,45 @@ const Editor = ({
         />
       )}
 
-      {selectedBox && (
-        <div
-          className="pointer-events-none absolute z-20 rounded-[4px] outline-1 outline-white outline-dashed"
-          style={{ ...selectedBox, boxShadow: '0 0 0 1px rgb(22 22 29 / 0.6)' }}
-        />
+      {selectedBox && selected !== null && shapes[selected] && (
+        <>
+          {gripsFor(shapes[selected]).length === 0 ||
+          (shapes[selected].kind !== 'line' && shapes[selected].kind !== 'arrow') ? (
+            <div
+              className="pointer-events-none absolute z-20 rounded-[4px] outline-1 outline-white outline-dashed"
+              style={{ ...selectedBox, boxShadow: '0 0 0 1px rgb(22 22 29 / 0.6)' }}
+            />
+          ) : null}
+          {phase === 'editing' &&
+            !text &&
+            gripsFor(shapes[selected]).map(({ grip, at }) => (
+              <span
+                key={grip}
+                onMouseDown={(event) => {
+                  if (event.button !== 0) return
+                  event.stopPropagation()
+                  setGesture({
+                    kind: 'handle',
+                    index: selected,
+                    grip,
+                    origin: shapes[selected],
+                    moved: false,
+                  })
+                }}
+                className="absolute z-30 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-ink shadow-[0_0_0_1px_rgb(0_0_0/0.4)]"
+                style={{
+                  left: at.x / ratio,
+                  top: at.y / ratio,
+                  cursor:
+                    grip === 'from' || grip === 'to'
+                      ? 'crosshair'
+                      : grip === 'nw' || grip === 'se'
+                        ? 'nwse-resize'
+                        : 'nesw-resize',
+                }}
+              />
+            ))}
+        </>
       )}
 
       {text && textCss && (

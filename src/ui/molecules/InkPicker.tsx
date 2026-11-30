@@ -20,13 +20,10 @@ const InkIcon = ({ color }: { color: string }) => (
     strokeWidth="1.75"
     strokeLinejoin="round"
   >
-    <path d="M7 10h10l-1 9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z" />
-    <path d="M9 10V7a3 3 0 0 1 6 0v3" />
-    <path
-      d="M8 14.5h8l-.4 4.2a1.6 1.6 0 0 1-1.6 1.3h-4a1.6 1.6 0 0 1-1.6-1.3z"
-      fill={color}
-      stroke="none"
-    />
+    <rect x="3.5" y="11" width="17" height="10" rx="3" />
+    <path d="M9 11V7.5h6V11" />
+    <path d="M7.5 7.5h9" strokeLinecap="round" />
+    <rect x="5.5" y="15" width="13" height="4" rx="1.25" fill={color} stroke="none" />
   </svg>
 )
 
