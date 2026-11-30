@@ -15,8 +15,8 @@ import { invoke } from '@tauri-apps/api/core'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { useT, type MessageKey } from '@/lib/i18n'
 import { ipc } from '@/lib/ipc'
-import type { Language, Settings } from '@/lib/settings'
-import { Button, IconButton, Segmented, Select, Switch, Tooltip } from '@/ui/atoms'
+import { defaultSettings, type Language, type Settings } from '@/lib/settings'
+import { Button, IconButton, Kbd, Segmented, Select, Switch, Tooltip } from '@/ui/atoms'
 import { ColorChoice, Logo, SettingRow, ShortcutField } from '@/ui/molecules'
 import { SettingsNav, type NavItem } from '@/ui/organisms'
 import { SettingsLayout } from '@/ui/templates/SettingsLayout'
@@ -120,21 +120,56 @@ const General = ({ settings, update }: SettingsWindowProps) => {
   )
 }
 
-const shortcutRows: Array<{ key: keyof Settings; label: MessageKey; id: string }> = [
-  { key: 'shortcutArea', label: 'settings.shortcutArea', id: 'area' },
-  { key: 'shortcutScreen', label: 'settings.shortcutScreen', id: 'screen' },
-  { key: 'shortcutText', label: 'settings.shortcutText', id: 'text' },
-  { key: 'shortcutScroll', label: 'settings.shortcutScroll', id: 'scroll' },
-  { key: 'shortcutNote', label: 'settings.shortcutNote', id: 'note' },
+const shortcutRows: Array<{
+  key: keyof Settings
+  label: MessageKey
+  hint: MessageKey
+  id: string
+}> = [
+  {
+    key: 'shortcutArea',
+    label: 'settings.shortcutArea',
+    hint: 'settings.shortcutAreaHint',
+    id: 'area',
+  },
+  {
+    key: 'shortcutScreen',
+    label: 'settings.shortcutScreen',
+    hint: 'settings.shortcutScreenHint',
+    id: 'screen',
+  },
+  {
+    key: 'shortcutText',
+    label: 'settings.shortcutText',
+    hint: 'settings.shortcutTextHint',
+    id: 'text',
+  },
+  {
+    key: 'shortcutScroll',
+    label: 'settings.shortcutScroll',
+    hint: 'settings.shortcutScrollHint',
+    id: 'scroll',
+  },
+  {
+    key: 'shortcutNote',
+    label: 'settings.shortcutNote',
+    hint: 'settings.shortcutNoteHint',
+    id: 'note',
+  },
 ]
 
 const Shortcuts = ({ settings, update }: SettingsWindowProps) => {
   const t = useT()
   const [failed, setFailed] = useState<string[]>([])
+  const [printTaken, setPrintTaken] = useState(false)
+  const usesPrint = settings.shortcutArea === 'PrintScreen'
 
   useEffect(() => {
-    ipc.applySettings().then(setFailed)
-  }, [])
+    ipc.applySettings().then((list) => {
+      setFailed(list)
+      setPrintTaken(settings.shortcutArea === 'PrintScreen' && list.includes('area'))
+    })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const change = useCallback(
     async (key: keyof Settings, value: string) => {
@@ -144,14 +179,62 @@ const Shortcuts = ({ settings, update }: SettingsWindowProps) => {
     [update],
   )
 
+  const togglePrint = async (enable: boolean) => {
+    const result = await invoke<{ enabled: boolean; taken: boolean }>('set_printscreen', { enable })
+    await update({})
+    setPrintTaken(result.taken)
+    setFailed(await ipc.applySettings())
+  }
+
+  const restore = async () => {
+    if (usesPrint) await invoke('set_printscreen', { enable: false })
+    await update({
+      shortcutArea: defaultSettings.shortcutArea,
+      shortcutScreen: defaultSettings.shortcutScreen,
+      shortcutText: defaultSettings.shortcutText,
+      shortcutScroll: defaultSettings.shortcutScroll,
+      shortcutNote: defaultSettings.shortcutNote,
+    })
+    setPrintTaken(false)
+    setFailed(await ipc.applySettings())
+  }
+
   return (
-    <div>
-      <p className="mb-2 text-[13px] text-text-muted">{t('settings.shortcutHint')}</p>
+    <div className="flex flex-col">
+      <div className="mb-3 rounded-panel border border-line p-4">
+        <div className="flex items-center justify-between gap-6">
+          <div>
+            <div className="flex items-center gap-2 text-[14px] text-text">
+              {t('settings.printTitle')} <Kbd>Impr Pant</Kbd>
+            </div>
+            <div className="mt-1 text-[12px] text-text-muted">{t('settings.printHint')}</div>
+          </div>
+          <Switch
+            label={t('settings.printTitle')}
+            checked={usesPrint}
+            onCheckedChange={togglePrint}
+          />
+        </div>
+        {printTaken && (
+          <div className="mt-3 flex items-start justify-between gap-4 border-t border-line pt-3">
+            <p className="text-[12px] leading-relaxed text-danger">{t('settings.printTaken')}</p>
+            <Button size="sm" onClick={() => invoke('open_installed_apps')}>
+              {t('settings.printApps')}
+            </Button>
+          </div>
+        )}
+      </div>
+
       {shortcutRows.map((row) => (
         <SettingRow
           key={row.key}
           label={t(row.label)}
-          error={failed.includes(row.id) ? t('settings.shortcutTaken') : undefined}
+          hint={t(row.hint)}
+          error={
+            failed.includes(row.id) && !(row.id === 'area' && usesPrint)
+              ? t('settings.shortcutTaken')
+              : undefined
+          }
         >
           <ShortcutField
             label={t(row.label)}
@@ -160,6 +243,12 @@ const Shortcuts = ({ settings, update }: SettingsWindowProps) => {
           />
         </SettingRow>
       ))}
+
+      <div className="mt-3 flex justify-end">
+        <Button variant="ghost" size="sm" onClick={restore}>
+          {t('settings.shortcutRestore')}
+        </Button>
+      </div>
     </div>
   )
 }

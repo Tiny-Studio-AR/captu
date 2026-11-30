@@ -88,6 +88,7 @@ pub fn display_shortcut(shortcut: &str) -> String {
         .split('+')
         .map(|part| match part {
             "CommandOrControl" | "CmdOrCtrl" | "Control" => "Ctrl",
+            "PrintScreen" => "Impr Pant",
             other => other,
         })
         .collect::<Vec<_>>()

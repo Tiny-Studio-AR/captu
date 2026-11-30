@@ -526,6 +526,7 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tauri-plugin-store",
  "windows",
+ "winreg",
  "xcap",
 ]
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Archive, Check, FolderOpen, NotebookPen, ScrollText } from 'lucide-react'
+import { Archive, Check, FolderOpen, NotebookPen, PanelBottom, ScrollText } from 'lucide-react'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { useT, type MessageKey } from '@/lib/i18n'
@@ -19,6 +19,7 @@ const content: Record<string, { icon: React.ReactNode; title: MessageKey; body: 
   stashed: { icon: <Archive />, title: 'toast.stashed', body: 'toast.stashedBody' },
   noted: { icon: <NotebookPen />, title: 'toast.noted', body: 'toast.stashedBody' },
   scrolled: { icon: <ScrollText />, title: 'toast.scrolled', body: 'toast.scrolledBody' },
+  tray: { icon: <PanelBottom />, title: 'toast.tray', body: 'toast.trayBody' },
 }
 
 export const ToastWindow = () => {
@@ -61,7 +62,7 @@ export const ToastWindow = () => {
   const body = t(item.body)
     .replace('{n}', detail)
     .replace('{file}', detail.split(/[\\/]/).pop() ?? '')
-  const clickable = toast.kind !== 'copied'
+  const clickable = toast.kind !== 'copied' && toast.kind !== 'tray'
 
   const onClick = () => {
     if (toast.kind === 'saved') invoke('reveal_last_saved').catch(() => undefined)

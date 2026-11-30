@@ -2,6 +2,7 @@ mod capture;
 mod commands;
 mod ocr;
 mod output;
+mod printscreen;
 mod protocol;
 mod scroll;
 mod settings;
@@ -9,7 +10,7 @@ mod shortcuts;
 mod state;
 mod tray;
 
-use tauri::WindowEvent;
+use tauri::{Manager, WindowEvent};
 use tauri_plugin_autostart::MacosLauncher;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -52,6 +53,8 @@ pub fn run() {
             commands::open_stash,
             commands::toast_current,
             commands::open_output_folder,
+            printscreen::set_printscreen,
+            printscreen::open_installed_apps,
             commands::reveal_last_saved,
             commands::main_ready,
             commands::toast_hide,
@@ -72,6 +75,9 @@ pub fn run() {
                 if let WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
                     let _ = window.hide();
+                    if window.label() == "main" {
+                        tray::hint_once(window.app_handle());
+                    }
                 }
             }
         })

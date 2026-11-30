@@ -134,6 +134,19 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+pub fn hint_once(app: &AppHandle) {
+    use tauri_plugin_store::StoreExt;
+    let Ok(store) = app.store(settings::STORE_FILE) else {
+        return;
+    };
+    if store.get("trayHintShown").is_some() {
+        return;
+    }
+    store.set("trayHintShown", true);
+    let _ = store.save();
+    output::toast(app, "tray", None, None);
+}
+
 pub fn refresh(app: &AppHandle) {
     if let (Some(tray), Ok(menu)) = (app.tray_by_id(TRAY_ID), build_menu(app)) {
         let _ = tray.set_menu(Some(menu));
