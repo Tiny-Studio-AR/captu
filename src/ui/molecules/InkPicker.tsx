@@ -13,17 +13,21 @@ type InkPickerProps = {
 }
 
 const InkIcon = ({ color }: { color: string }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.75"
-    strokeLinejoin="round"
-  >
-    <rect x="3.5" y="11" width="17" height="10" rx="3" />
-    <path d="M9 11V7.5h6V11" />
-    <path d="M7.5 7.5h9" strokeLinecap="round" />
-    <rect x="5.5" y="15" width="13" height="4" rx="1.25" fill={color} stroke="none" />
+  <svg viewBox="0 0 24 24" fill="none">
+    <g transform="rotate(45 12 12)">
+      <rect x="9" y="0.5" width="6" height="8" rx="3" fill="currentColor" />
+      <rect x="6" y="7.5" width="12" height="3.5" rx="0.75" fill="currentColor" />
+      <rect
+        x="10.1"
+        y="11"
+        width="3.8"
+        height="11.5"
+        rx="1.9"
+        fill={color}
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+    </g>
   </svg>
 )
 

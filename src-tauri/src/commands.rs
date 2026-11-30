@@ -156,6 +156,37 @@ pub fn main_ready(app: AppHandle, window: WebviewWindow) {
 }
 
 #[tauri::command]
+pub async fn open_output_folder(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let settings = settings::load(&app);
+    let folder = settings::output_folder(&app, &settings);
+    std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+    app.opener()
+        .open_path(folder.display().to_string(), None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn reveal_last_saved(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let path = {
+        let state = app.state::<AppState>();
+        let toast = state.toast.lock().unwrap();
+        toast
+            .as_ref()
+            .filter(|t| t.kind == "saved")
+            .and_then(|t| t.detail.clone())
+    };
+    match path {
+        Some(path) => app
+            .opener()
+            .reveal_item_in_dir(path)
+            .map_err(|e| e.to_string()),
+        None => Ok(()),
+    }
+}
+
+#[tauri::command]
 pub fn toast_current(app: AppHandle) -> Option<ToastPayload> {
     app.state::<AppState>().toast.lock().unwrap().clone()
 }

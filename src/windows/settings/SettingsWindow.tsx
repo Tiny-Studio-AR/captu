@@ -11,7 +11,8 @@ import {
 import { getVersion } from '@tauri-apps/api/app'
 import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart'
 import { open } from '@tauri-apps/plugin-dialog'
-import { openPath, openUrl } from '@tauri-apps/plugin-opener'
+import { invoke } from '@tauri-apps/api/core'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { useT, type MessageKey } from '@/lib/i18n'
 import { ipc } from '@/lib/ipc'
 import type { Language, Settings } from '@/lib/settings'
@@ -94,7 +95,7 @@ const General = ({ settings, update }: SettingsWindowProps) => {
         <Tooltip content={t('settings.open')}>
           <IconButton
             label={t('settings.open')}
-            onClick={() => openPath(folder).catch(() => undefined)}
+            onClick={() => invoke('open_output_folder').catch(() => undefined)}
           >
             <FolderOpen />
           </IconButton>

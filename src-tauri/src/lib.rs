@@ -51,6 +51,8 @@ pub fn run() {
             commands::output_folder,
             commands::open_stash,
             commands::toast_current,
+            commands::open_output_folder,
+            commands::reveal_last_saved,
             commands::main_ready,
             commands::toast_hide,
             commands::show_toast,

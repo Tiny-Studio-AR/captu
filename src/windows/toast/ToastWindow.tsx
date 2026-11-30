@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Archive, Check, FolderOpen, NotebookPen, ScrollText } from 'lucide-react'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import { revealItemInDir } from '@tauri-apps/plugin-opener'
 import { useT, type MessageKey } from '@/lib/i18n'
 import { ipc } from '@/lib/ipc'
 
@@ -65,7 +64,7 @@ export const ToastWindow = () => {
   const clickable = toast.kind !== 'copied'
 
   const onClick = () => {
-    if (toast.kind === 'saved' && toast.detail) revealItemInDir(toast.detail).catch(() => undefined)
+    if (toast.kind === 'saved') invoke('reveal_last_saved').catch(() => undefined)
     else if (clickable) ipc.openStash()
     hide()
   }
