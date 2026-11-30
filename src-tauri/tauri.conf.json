@@ -61,6 +61,9 @@
         "installerIcon": "icons/icon.ico",
         "sidebarImage": "installer/sidebar.bmp",
         "headerImage": "installer/header.bmp",
+        "uninstallerIcon": "icons/icon.ico",
+        "uninstallerHeaderImage": "installer/header.bmp",
+        "installerHooks": "installer/hooks.nsh",
         "languages": [
           "Spanish",
           "English"
