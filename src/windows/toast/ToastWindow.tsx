@@ -59,13 +59,14 @@ export const ToastWindow = () => {
   if (!toast) return null
   const item = content[toast.kind] ?? content.copied
   const detail = toast.detail ?? ''
-  const body = t(item.body)
+  const copiedAndSaved = toast.kind === 'copied' && !!toast.detail
+  const body = t(copiedAndSaved ? 'toast.copiedSavedBody' : item.body)
     .replace('{n}', detail)
     .replace('{file}', detail.split(/[\\/]/).pop() ?? '')
-  const clickable = toast.kind !== 'copied' && toast.kind !== 'tray'
+  const clickable = (toast.kind !== 'copied' || copiedAndSaved) && toast.kind !== 'tray'
 
   const onClick = () => {
-    if (toast.kind === 'saved') invoke('reveal_last_saved').catch(() => undefined)
+    if (toast.kind === 'saved' || copiedAndSaved) invoke('reveal_last_saved').catch(() => undefined)
     else if (clickable) ipc.openStash()
     hide()
   }

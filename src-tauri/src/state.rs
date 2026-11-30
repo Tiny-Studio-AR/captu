@@ -64,4 +64,8 @@ impl AppState {
     pub fn next_id(&self) -> u32 {
         self.next_id.fetch_add(1, Ordering::SeqCst) + 1
     }
+
+    pub fn reserve_ids(&self, max: u32) {
+        self.next_id.fetch_max(max, Ordering::SeqCst);
+    }
 }

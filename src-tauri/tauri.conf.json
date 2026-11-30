@@ -16,7 +16,7 @@
         "title": "Captu",
         "url": "index.html?view=settings",
         "width": 760,
-        "height": 500,
+        "height": 580,
         "resizable": false,
         "maximizable": false,
         "center": true,

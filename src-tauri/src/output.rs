@@ -170,13 +170,16 @@ pub fn stash_count<R: Runtime>(app: &AppHandle<R>) -> usize {
 
 pub fn push_stash<R: Runtime>(app: &AppHandle<R>, image: Option<RgbaImage>, note: String) {
     let state = app.state::<AppState>();
-    let id = state.next_id();
-    state.stash.lock().unwrap().push(StashItem {
-        id,
+    let item = StashItem {
+        id: state.next_id(),
         created: chrono::Local::now().timestamp_millis(),
         image,
         note,
-    });
+    };
+    crate::stash::store_image(app, &item);
+    state.stash.lock().unwrap().push(item);
+    crate::stash::trim(app);
+    crate::stash::save_index(app);
     let _ = app.emit("stash-changed", ());
 }
 

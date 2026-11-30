@@ -7,6 +7,7 @@ mod protocol;
 mod scroll;
 mod settings;
 mod shortcuts;
+mod stash;
 mod state;
 mod tray;
 
@@ -65,6 +66,7 @@ pub fn run() {
         ])
         .setup(|app| {
             let handle = app.handle().clone();
+            stash::load(&handle);
             tray::create(&handle)?;
             shortcuts::register(&handle);
             capture::prewarm_overlays(&handle);

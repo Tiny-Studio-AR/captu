@@ -113,13 +113,23 @@ pub async fn finish_capture(app: AppHandle, request: Request<'_>) -> Result<Fini
             scale,
         )?,
         "stash" => {
+            if settings::load(&app).auto_save {
+                path = output::save_image(&app, &image)
+                    .ok()
+                    .map(|p| p.display().to_string());
+            }
             output::stash_capture(&app, image);
             let count = output::stash_count(&app).to_string();
             output::toast(&app, "stashed", Some(count), area);
         }
         _ => {
             output::copy_image(&app, &image)?;
-            output::toast(&app, "copied", None, area);
+            if settings::load(&app).auto_save {
+                path = output::save_image(&app, &image)
+                    .ok()
+                    .map(|p| p.display().to_string());
+            }
+            output::toast(&app, "copied", path.clone(), area);
         }
     }
     Ok(FinishResult { text: None, path })
@@ -174,7 +184,7 @@ pub async fn reveal_last_saved(app: AppHandle) -> Result<(), String> {
         let toast = state.toast.lock().unwrap();
         toast
             .as_ref()
-            .filter(|t| t.kind == "saved")
+            .filter(|t| t.kind == "saved" || t.kind == "copied")
             .and_then(|t| t.detail.clone())
     };
     match path {
@@ -261,6 +271,8 @@ pub async fn stash_action(
                 .lock()
                 .unwrap()
                 .retain(|item| item.id != id);
+            crate::stash::remove_files(&app, id);
+            crate::stash::save_index(&app);
             let _ = app.emit("stash-changed", ());
             Ok(None)
         }
@@ -312,6 +324,7 @@ pub fn stash_set_note(app: AppHandle, id: u32, note: String) {
     {
         item.note = note;
     }
+    crate::stash::save_index(&app);
 }
 
 #[tauri::command]
@@ -339,6 +352,7 @@ pub async fn stash_save_all(app: AppHandle) -> Result<usize, String> {
 #[tauri::command]
 pub fn stash_clear(app: AppHandle) {
     app.state::<AppState>().stash.lock().unwrap().clear();
+    crate::stash::clear_files(&app);
     let _ = app.emit("stash-changed", ());
 }
 

@@ -9,6 +9,7 @@ export type Settings = {
   format: ImageFormat
   folder: string | null
   sound: boolean
+  autoSave: boolean
   shortcutArea: string
   shortcutScreen: string
   shortcutText: string
@@ -24,6 +25,7 @@ export const defaultSettings: Settings = {
   format: 'png',
   folder: null,
   sound: false,
+  autoSave: false,
   shortcutArea: 'CommandOrControl+Alt+A',
   shortcutScreen: 'CommandOrControl+Alt+P',
   shortcutText: 'CommandOrControl+Alt+T',

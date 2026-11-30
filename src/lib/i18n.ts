@@ -50,6 +50,9 @@ const es = {
   'settings.folder': 'Carpeta',
   'settings.change': 'Cambiar',
   'settings.open': 'Abrir',
+  'settings.autoSave': 'Guardar también lo que copio',
+  'settings.autoSaveHint': 'Cada captura queda además en la carpeta',
+  'toast.copiedSavedBody': 'También quedó en tu carpeta · Clic para verla',
   'settings.autostart': 'Abrir al iniciar Windows',
   'settings.sound': 'Sonido al capturar',
   'settings.shortcutArea': 'Capturar área',
@@ -75,7 +78,7 @@ const es = {
     'Otra app de capturas tiene tomada Impr Pant. Cerrala o desinstalala para que la tecla abra Captu.',
   'settings.printApps': 'Ver apps instaladas',
   'settings.stashHint':
-    'El baúl junta capturas y notas para que las copies o guardes después. Cada captura puede llevar una nota. Se vacía al cerrar Captu.',
+    'El baúl junta capturas y notas para que las copies o guardes después. Cada captura puede llevar una nota. Todo queda guardado en tu compu hasta que lo vacíes.',
   'settings.stashOpen': 'Abrir el baúl',
   'settings.aboutBody':
     'Captu es una app libre para capturar la pantalla y marcar lo importante. La hicimos porque queríamos una herramienta rápida, prolija y sin vueltas.',
@@ -189,6 +192,9 @@ const en: Record<MessageKey, string> = {
   'settings.folder': 'Folder',
   'settings.change': 'Change',
   'settings.open': 'Open',
+  'settings.autoSave': 'Also save what I copy',
+  'settings.autoSaveHint': 'Every capture is also kept in your folder',
+  'toast.copiedSavedBody': 'Also saved to your folder · Click to show it',
   'settings.autostart': 'Open when Windows starts',
   'settings.sound': 'Sound on capture',
   'settings.shortcutArea': 'Capture area',
@@ -214,7 +220,7 @@ const en: Record<MessageKey, string> = {
     'Another screenshot app is holding Print Screen. Close or uninstall it so the key opens Captu.',
   'settings.printApps': 'See installed apps',
   'settings.stashHint':
-    'The stash keeps captures and notes so you can copy or save them later. Each capture can carry a note. It empties when Captu closes.',
+    'The stash keeps captures and notes so you can copy or save them later. Each capture can carry a note. Everything stays on your computer until you clear it.',
   'settings.stashOpen': 'Open the stash',
   'settings.aboutBody':
     'Captu is a free app for capturing your screen and marking what matters. We made it because we wanted a tool that is fast, tidy and straightforward.',

@@ -102,6 +102,13 @@ const General = ({ settings, update }: SettingsWindowProps) => {
         </Tooltip>
         <Button onClick={chooseFolder}>{t('settings.change')}</Button>
       </SettingRow>
+      <SettingRow label={t('settings.autoSave')} hint={t('settings.autoSaveHint')}>
+        <Switch
+          label={t('settings.autoSave')}
+          checked={settings.autoSave}
+          onCheckedChange={(autoSave) => update({ autoSave })}
+        />
+      </SettingRow>
       <SettingRow label={t('settings.autostart')}>
         <Switch
           label={t('settings.autostart')}
