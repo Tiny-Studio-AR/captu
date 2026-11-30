@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "capture",
+  "description": "Modo captura: copiar el color o el texto al portapapeles",
+  "windows": ["overlay-*"],
+  "permissions": ["clipboard-manager:allow-write-text"]
+}

@@ -31,6 +31,13 @@ it up and copy it. That is the whole idea.
 - **Scrolling capture.** Select an area that scrolls and Captu stitches the whole
   page into one image. Experimental.
 
+## Privacy
+
+Captu doesn't connect to anything except to check for updates on GitHub. There
+are no accounts, analytics or telemetry. Captures you save go to the folder you
+choose, the stash lives in `%APPDATA%\ar.tinystudio.captu`, and text
+recognition runs on your computer. See [SECURITY.md](SECURITY.md) for details.
+
 ## Shortcuts
 
 | Action | Default |
@@ -41,7 +48,8 @@ it up and copy it. That is the whole idea.
 | Scrolling capture | Ctrl + Alt + D |
 | Quick note | Ctrl + Alt + N |
 
-All of them can be changed in Settings.
+All of them can be changed in Settings. You can also have the Print Screen key
+open Captu instead of the Windows Snipping Tool (Settings → Shortcuts).
 
 Inside capture mode:
 
@@ -63,6 +71,16 @@ Download the installer from [Releases](https://github.com/Tiny-Studio-AR/captu/r
 
 The installer is not code signed yet, so Windows SmartScreen will show a warning
 the first time. Click "More info" and then "Run anyway". Signing is on our list.
+
+To check that the file is the original, compare its SHA-256 with the one in
+`SHA256SUMS.txt` on the same release:
+
+```powershell
+Get-FileHash .\Captu_0.1.0_x64-setup.exe
+```
+
+Captu updates itself: when a new version is out you'll see a notice, and one
+click installs it.
 
 Captu currently targets Windows 10 and 11. macOS and Linux builds are on the way
 but not tested yet.

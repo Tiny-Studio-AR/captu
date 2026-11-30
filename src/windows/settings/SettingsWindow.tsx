@@ -14,7 +14,9 @@ import { open } from '@tauri-apps/plugin-dialog'
 import { invoke } from '@tauri-apps/api/core'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { useT, type MessageKey } from '@/lib/i18n'
+import { cn } from '@/lib/cn'
 import { ipc } from '@/lib/ipc'
+import { findUpdate, installUpdate } from '@/lib/update'
 import { defaultSettings, type Language, type Settings } from '@/lib/settings'
 import { Button, IconButton, Kbd, Segmented, Select, Switch, Tooltip } from '@/ui/atoms'
 import { ColorChoice, Logo, SettingRow, ShortcutField } from '@/ui/molecules'
@@ -281,6 +283,77 @@ const Stash = () => {
   )
 }
 
+type UpdateState =
+  | { kind: 'idle' }
+  | { kind: 'checking' }
+  | { kind: 'latest' }
+  | { kind: 'available'; version: string }
+  | { kind: 'installing'; percent: number }
+  | { kind: 'error' }
+
+const UpdateRow = () => {
+  const t = useT()
+  const [state, setState] = useState<UpdateState>({ kind: 'idle' })
+
+  const search = async () => {
+    setState({ kind: 'checking' })
+    const update = await findUpdate()
+    setState(update ? { kind: 'available', version: update.version } : { kind: 'latest' })
+  }
+
+  const install = async () => {
+    setState({ kind: 'installing', percent: 0 })
+    try {
+      await installUpdate((percent) => setState({ kind: 'installing', percent }))
+    } catch {
+      setState({ kind: 'error' })
+    }
+  }
+
+  const message =
+    state.kind === 'checking'
+      ? t('update.checking')
+      : state.kind === 'latest'
+        ? t('update.latest')
+        : state.kind === 'available'
+          ? t('update.available').replace('{v}', state.version)
+          : state.kind === 'installing'
+            ? t('update.installing').replace('{n}', String(state.percent))
+            : state.kind === 'error'
+              ? t('update.error')
+              : t('update.hint')
+
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-panel border border-line px-4 py-3">
+      <span
+        className={cn(
+          'text-[13px]',
+          state.kind === 'error'
+            ? 'text-danger'
+            : state.kind === 'available'
+              ? 'text-text'
+              : 'text-text-muted',
+        )}
+      >
+        {message}
+      </span>
+      {state.kind === 'available' ? (
+        <Button variant="primary" size="sm" onClick={install}>
+          {t('update.install')}
+        </Button>
+      ) : (
+        <Button
+          size="sm"
+          onClick={search}
+          disabled={state.kind === 'checking' || state.kind === 'installing'}
+        >
+          {t('update.search')}
+        </Button>
+      )}
+    </div>
+  )
+}
+
 const About = () => {
   const t = useT()
   const [version, setVersion] = useState('')
@@ -308,6 +381,7 @@ const About = () => {
         </span>
       </div>
       <p className="text-[14px] leading-relaxed text-text-soft">{t('settings.aboutBody')}</p>
+      <UpdateRow />
       <div className="flex flex-col gap-2 border-t border-line pt-4">
         {link(t('settings.source'), 'https://github.com/Tiny-Studio-AR/captu')}
         {link(t('settings.license'), 'https://github.com/Tiny-Studio-AR/captu/blob/main/LICENSE')}

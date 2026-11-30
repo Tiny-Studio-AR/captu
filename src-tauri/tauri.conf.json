@@ -24,12 +24,26 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: captu: http://captu.localhost",
+        "connect-src": "ipc: http://ipc.localhost captu: http://captu.localhost",
+        "font-src": "'self'",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'"
+      },
+      "devCsp": null
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "createUpdaterArtifacts": true,
+    "targets": [
+      "nsis"
+    ],
     "publisher": "Tiny Studio",
     "homepage": "https://tinystudioar.com",
     "copyright": "© 2026 Tiny Studio",
@@ -45,8 +59,22 @@
     "windows": {
       "nsis": {
         "installerIcon": "icons/icon.ico",
-        "languages": ["Spanish", "English"],
+        "languages": [
+          "Spanish",
+          "English"
+        ],
         "displayLanguageSelector": false
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZCQkVFRTBCMkQ1MTk0MjcKUldRbmxGRXRDKzYrYXpXa0w3WE12aUEvV3REWnI3QkQ5VnR4dnZkTU9EcCtpbmMzZHJxYkZ4VkIK",
+      "endpoints": [
+        "https://github.com/Tiny-Studio-AR/captu/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Archive, Check, FolderOpen, NotebookPen, PanelBottom, ScrollText } from 'lucide-react'
+import {
+  Archive,
+  Check,
+  Download,
+  FolderOpen,
+  NotebookPen,
+  PanelBottom,
+  ScrollText,
+} from 'lucide-react'
+import { emitTo } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { useT, type MessageKey } from '@/lib/i18n'
@@ -20,6 +29,7 @@ const content: Record<string, { icon: React.ReactNode; title: MessageKey; body: 
   noted: { icon: <NotebookPen />, title: 'toast.noted', body: 'toast.stashedBody' },
   scrolled: { icon: <ScrollText />, title: 'toast.scrolled', body: 'toast.scrolledBody' },
   tray: { icon: <PanelBottom />, title: 'toast.tray', body: 'toast.trayBody' },
+  update: { icon: <Download />, title: 'toast.update', body: 'toast.updateBody' },
 }
 
 export const ToastWindow = () => {
@@ -67,6 +77,7 @@ export const ToastWindow = () => {
 
   const onClick = () => {
     if (toast.kind === 'saved' || copiedAndSaved) invoke('reveal_last_saved').catch(() => undefined)
+    else if (toast.kind === 'update') emitTo('main', 'install-update')
     else if (clickable) ipc.openStash()
     hide()
   }

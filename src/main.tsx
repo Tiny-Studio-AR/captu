@@ -5,6 +5,7 @@ import { listen } from '@tauri-apps/api/event'
 import { I18nContext, resolveLanguage, translate } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
 import { playShutter } from '@/lib/sound'
+import { findUpdate, installUpdate } from '@/lib/update'
 import { TooltipProvider } from '@/ui/atoms'
 import { OverlayWindow } from '@/windows/overlay/OverlayWindow'
 import { PinWindow } from '@/windows/pin/PinWindow'
@@ -34,7 +35,15 @@ const App = () => {
   }, [])
 
   useEffect(() => {
-    if (view === 'settings' && settings) requestAnimationFrame(() => invoke('main_ready'))
+    if (view !== 'settings' || !settings) return
+    requestAnimationFrame(() => invoke('main_ready'))
+    findUpdate().then((update) => {
+      if (update) invoke('show_toast', { kind: 'update', detail: update.version })
+    })
+    const off = listen('install-update', () => installUpdate().catch(() => undefined))
+    return () => {
+      off.then((fn) => fn())
+    }
   }, [settings !== null]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

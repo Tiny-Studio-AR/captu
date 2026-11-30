@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "floating",
+  "description": "Capturas fijadas y nota rápida: moverlas y cambiarles el tamaño",
+  "windows": ["pin-*", "note"],
+  "permissions": ["core:window:allow-start-dragging", "core:window:allow-set-size"]
+}

@@ -33,6 +33,13 @@ pantalla, la marcás y la copiás. Esa es toda la idea.
 - **Captura con scroll.** Elegís una zona que se desplaza y Captu arma la página
   entera en una sola imagen. En prueba.
 
+## Privacidad
+
+Captu no se conecta a nada, salvo para buscar actualizaciones en GitHub. No hay
+cuentas, analíticas ni telemetría. Las capturas que guardás van a la carpeta que
+elijas, el baúl vive en `%APPDATA%\ar.tinystudio.captu` y el reconocimiento de
+texto corre en tu compu. Más detalles en [SECURITY.md](SECURITY.md).
+
 ## Atajos
 
 | Acción | Por defecto |
@@ -43,7 +50,8 @@ pantalla, la marcás y la copiás. Esa es toda la idea.
 | Capturar con scroll | Ctrl + Alt + D |
 | Nota rápida | Ctrl + Alt + N |
 
-Todos se cambian desde Ajustes.
+Todos se cambian desde Ajustes. También podés hacer que la tecla Impr Pant abra
+Captu en lugar del Recorte de Windows (Ajustes → Atajos).
 
 Dentro del modo captura:
 
@@ -66,6 +74,16 @@ Bajá el instalador desde [Releases](https://github.com/Tiny-Studio-AR/captu/rel
 Todavía no está firmado, así que la primera vez Windows SmartScreen va a mostrar
 un aviso. Tocá "Más información" y después "Ejecutar de todas formas". Firmarlo
 está en la lista.
+
+Para comprobar que el archivo es el original, compará su SHA-256 con el de
+`SHA256SUMS.txt` en la misma versión:
+
+```powershell
+Get-FileHash .\Captu_0.1.0_x64-setup.exe
+```
+
+Captu se actualiza solo: cuando sale una versión nueva aparece un aviso y con
+un clic se instala.
 
 Por ahora Captu es para Windows 10 y 11. Las versiones para macOS y Linux están
 en camino pero todavía no las probamos.
