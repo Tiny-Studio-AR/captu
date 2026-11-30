@@ -18,10 +18,12 @@ import { invoke } from '@tauri-apps/api/core'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { useT, type MessageKey } from '@/lib/i18n'
 import { cn } from '@/lib/cn'
-import { ipc } from '@/lib/ipc'
+import { assetUrl, ipc, type StashEntry } from '@/lib/ipc'
+import { shortcutParts } from '@/lib/shortcut'
+import { listen } from '@tauri-apps/api/event'
 import { findUpdate, installUpdate } from '@/lib/update'
 import { defaultSettings, type Language, type Settings } from '@/lib/settings'
-import { Button, IconButton, Segmented, Select, Switch, Tooltip } from '@/ui/atoms'
+import { Button, IconButton, Kbd, Segmented, Select, Switch, Tooltip } from '@/ui/atoms'
 import { ColorChoice, Logo, SettingRow, ShortcutField } from '@/ui/molecules'
 import { PrintScreenCard, SettingsNav, type NavItem } from '@/ui/organisms'
 import { SettingsLayout } from '@/ui/templates/SettingsLayout'
@@ -251,22 +253,115 @@ const Shortcuts = ({ settings, update }: SettingsWindowProps) => {
   )
 }
 
-const Stash = () => {
+const Stash = ({ settings }: { settings: Settings }) => {
   const t = useT()
+  const [entries, setEntries] = useState<StashEntry[]>([])
+  const [saved, setSaved] = useState(false)
+
+  useEffect(() => {
+    const refresh = () => ipc.stashList().then(setEntries)
+    refresh()
+    const off = listen('stash-changed', refresh)
+    return () => {
+      off.then((fn) => fn())
+    }
+  }, [])
+
+  const captures = entries.filter((entry) => entry.width !== null).length
+  const notes = entries.length - captures
+  const recent = entries.slice(0, 4)
+  const noteKeys = shortcutParts(settings.shortcutNote)
+
+  const saveAll = async () => {
+    await ipc.stashSaveAll()
+    setSaved(true)
+    window.setTimeout(() => setSaved(false), 1600)
+  }
+
   return (
-    <div className="flex max-w-[440px] flex-col items-start gap-4 pt-2">
-      <p className="text-[14px] leading-relaxed text-text-soft">{t('settings.stashHint')}</p>
-      <div className="flex gap-2">
-        <Button icon={<Archive className="size-4" />} onClick={() => ipc.openStash()}>
-          {t('settings.stashOpen')}
-        </Button>
-        <Button
-          variant="ghost"
-          icon={<NotebookPen className="size-4" />}
-          onClick={() => ipc.openNote()}
-        >
-          {t('stash.newNote')}
-        </Button>
+    <div className="flex flex-col">
+      <p className="mb-4 text-[14px] leading-relaxed text-text-soft">{t('settings.stashHint')}</p>
+
+      <div className="rounded-panel border border-line p-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <div className="text-[14px] text-text">{t('settings.stashInside')}</div>
+            <div className="mt-0.5 text-[12px] text-text-muted tabular-nums">
+              {t('settings.stashCount')
+                .replace('{c}', String(captures))
+                .replace('{n}', String(notes))}
+            </div>
+          </div>
+          <Button icon={<Archive className="size-4" />} onClick={() => ipc.openStash()}>
+            {t('settings.stashOpen')}
+          </Button>
+        </div>
+        <div className="mt-4 grid grid-cols-4 gap-2">
+          {Array.from({ length: 4 }, (_, i) => {
+            const entry = recent[i]
+            if (!entry) {
+              return (
+                <div
+                  key={`empty-${i}`}
+                  className="aspect-[4/3] rounded-control border border-dashed border-line"
+                />
+              )
+            }
+            return entry.width !== null ? (
+              <img
+                key={entry.id}
+                src={assetUrl(`stash/${entry.id}`)}
+                alt=""
+                draggable={false}
+                className="aspect-[4/3] w-full rounded-control border border-line bg-subtle object-cover"
+              />
+            ) : (
+              <div
+                key={entry.id}
+                className="aspect-[4/3] overflow-hidden rounded-control border border-line bg-subtle p-2 text-[11px] leading-snug text-text-soft"
+              >
+                {entry.note}
+              </div>
+            )
+          })}
+        </div>
+        {entries.length === 0 && (
+          <p className="mt-3 text-[12px] text-text-muted">{t('settings.stashEmpty')}</p>
+        )}
+      </div>
+
+      <div className="mt-2">
+        <SettingRow label={t('stash.newNote')} hint={t('settings.shortcutNoteHint')}>
+          {noteKeys.length > 0 && (
+            <span className="flex gap-1">
+              {noteKeys.map((part) => (
+                <Kbd key={part}>{part}</Kbd>
+              ))}
+            </span>
+          )}
+          <Button icon={<NotebookPen className="size-4" />} onClick={() => ipc.openNote()}>
+            {t('settings.stashWrite')}
+          </Button>
+        </SettingRow>
+        <SettingRow label={t('stash.saveAll')} hint={t('settings.stashSaveAllHint')}>
+          <Button
+            icon={saved ? <CheckCircle2 className="size-4" /> : <Download className="size-4" />}
+            onClick={saveAll}
+            disabled={captures === 0}
+          >
+            {saved ? t('stash.savedAll') : t('stash.saveAll')}
+          </Button>
+        </SettingRow>
+        <SettingRow label={t('settings.stashClear')} hint={t('settings.stashClearHint')}>
+          <Button
+            variant="ghost"
+            className="text-danger hover:text-danger"
+            onClick={() => ipc.stashClear()}
+            disabled={entries.length === 0}
+          >
+            {t('stash.clear')}
+          </Button>
+        </SettingRow>
       </div>
     </div>
   )
@@ -439,7 +534,7 @@ export const SettingsWindow = (props: SettingsWindowProps) => {
     >
       {section === 'general' && <General {...props} />}
       {section === 'shortcuts' && <Shortcuts {...props} />}
-      {section === 'stash' && <Stash />}
+      {section === 'stash' && <Stash settings={props.settings} />}
       {section === 'about' && <About />}
     </SettingsLayout>
   )

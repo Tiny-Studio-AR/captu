@@ -89,6 +89,13 @@ const es = {
   'settings.stashHint':
     'El baúl junta capturas y notas para que las copies o guardes después. Cada captura puede llevar una nota. Todo queda guardado en tu compu hasta que lo vacíes.',
   'settings.stashOpen': 'Abrir el baúl',
+  'settings.stashInside': 'En el baúl',
+  'settings.stashCount': '{c} capturas · {n} notas',
+  'settings.stashEmpty': 'Todavía está vacío. Desde la barra de captura, tocá Q para mandar una.',
+  'settings.stashWrite': 'Escribir',
+  'settings.stashSaveAllHint': 'Copia todas las capturas del baúl a tu carpeta',
+  'settings.stashClear': 'Vaciar el baúl',
+  'settings.stashClearHint': 'Borra todas las capturas y notas guardadas',
   'settings.aboutBody':
     'Captu es una app libre para capturar la pantalla y marcar lo importante. La hicimos porque queríamos una herramienta rápida, prolija y sin vueltas.',
   'settings.version': 'Versión',
@@ -254,6 +261,13 @@ const en: Record<MessageKey, string> = {
   'settings.stashHint':
     'The stash keeps captures and notes so you can copy or save them later. Each capture can carry a note. Everything stays on your computer until you clear it.',
   'settings.stashOpen': 'Open the stash',
+  'settings.stashInside': 'In the stash',
+  'settings.stashCount': '{c} captures · {n} notes',
+  'settings.stashEmpty': 'Still empty. From the capture toolbar, press Q to send one.',
+  'settings.stashWrite': 'Write',
+  'settings.stashSaveAllHint': 'Copies every capture in the stash to your folder',
+  'settings.stashClear': 'Clear the stash',
+  'settings.stashClearHint': 'Deletes every saved capture and note',
   'settings.aboutBody':
     'Captu is a free app for capturing your screen and marking what matters. We made it because we wanted a tool that is fast, tidy and straightforward.',
   'settings.version': 'Version',
