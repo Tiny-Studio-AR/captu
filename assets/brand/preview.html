@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8" />
+<title>Captu, marca</title>
+<style>
+  body { margin: 0; font: 14px/1.5 Arial, sans-serif; color: #16161D; background: #F4F4F2; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 24px; display: grid; gap: 16px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .panel { border-radius: 12px; padding: 40px 32px; display: flex; align-items: center; justify-content: center; gap: 24px; }
+  .light { background: #FFFFFF; border: 1px solid #E4E4E0; }
+  .dark { background: #16161D; }
+  .tray { background: #2B2B2B; }
+  .label { font-size: 13px; color: #6B6B66; margin: 0 0 -8px; }
+  .chip { width: 16px; height: 16px; border-radius: 3px; display: inline-block; }
+</style>
+<main>
+  <p class="label">Logo</p>
+  <div class="row">
+    <div class="panel light"><img src="captu-logo-light.svg" height="72" alt="Captu" /></div>
+    <div class="panel dark"><img src="captu-logo-dark.svg" height="72" alt="Captu" /></div>
+  </div>
+  <p class="label">Símbolo y bandeja</p>
+  <div class="row">
+    <div class="panel light">
+      <img src="captu-symbol.svg" width="128" alt="" />
+      <img src="captu-symbol.svg" width="64" alt="" />
+      <img src="captu-symbol.svg" width="32" alt="" />
+    </div>
+    <div class="panel tray">
+      <span class="chip" style="background:#E8E8E8;border-radius:50%"></span>
+      <span class="chip" style="background:#76B900"></span>
+      <img src="captu-symbol-16.svg" width="16" alt="" />
+      <span class="chip" style="background:#B79CE8"></span>
+      <span class="chip" style="background:#3E8BD8"></span>
+    </div>
+  </div>
+</main>
+</html>
