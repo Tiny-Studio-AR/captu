@@ -8,6 +8,7 @@ mod scroll;
 mod settings;
 mod shortcuts;
 mod stash;
+mod store;
 mod state;
 mod tray;
 
@@ -66,6 +67,9 @@ pub fn run() {
             commands::apply_settings,
             commands::start_scroll,
             commands::stop_scroll,
+            store::distribution,
+            store::autostart_enabled,
+            store::set_autostart,
         ])
         .setup(|app| {
             let handle = app.handle().clone();

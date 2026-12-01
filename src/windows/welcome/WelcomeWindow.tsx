@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, Camera } from 'lucide-react'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { enable } from '@tauri-apps/plugin-autostart'
+import { saveAutostart } from '@/lib/distribution'
 import { useT } from '@/lib/i18n'
 import { ipc } from '@/lib/ipc'
 import type { Language, Settings } from '@/lib/settings'
@@ -30,7 +30,7 @@ export const WelcomeWindow = ({ settings, update }: WelcomeWindowProps) => {
   const [autostart, setAutostart] = useState(true)
 
   const finish = async (tryNow: boolean) => {
-    if (autostart) await enable().catch(() => undefined)
+    if (autostart) await saveAutostart(true).catch(() => undefined)
     await update({ onboarded: true })
     if (!tryNow) return
     await getCurrentWindow().hide()

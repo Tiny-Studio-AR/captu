@@ -12,7 +12,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { getVersion } from '@tauri-apps/api/app'
-import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart'
+import { getAutostart, isStoreBuild, saveAutostart } from '@/lib/distribution'
 import { open } from '@tauri-apps/plugin-dialog'
 import { invoke } from '@tauri-apps/api/core'
 import { openUrl } from '@tauri-apps/plugin-opener'
@@ -42,7 +42,7 @@ const General = ({ settings, update }: SettingsWindowProps) => {
 
   useEffect(() => {
     ipc.outputFolder().then(setFolder)
-    isEnabled()
+    getAutostart()
       .then(setAutostart)
       .catch(() => setAutostart(false))
   }, [settings.folder])
@@ -55,7 +55,7 @@ const General = ({ settings, update }: SettingsWindowProps) => {
   const toggleAutostart = async (on: boolean) => {
     setAutostart(on)
     try {
-      await (on ? enable() : disable())
+      setAutostart(await saveAutostart(on))
     } catch {
       setAutostart(!on)
     }
@@ -378,6 +378,11 @@ type UpdateState =
 const UpdateRow = () => {
   const t = useT()
   const [state, setState] = useState<UpdateState>({ kind: 'idle' })
+  const [store, setStore] = useState(false)
+
+  useEffect(() => {
+    isStoreBuild().then(setStore)
+  }, [])
 
   const search = async () => {
     setState({ kind: 'checking' })
@@ -406,6 +411,15 @@ const UpdateRow = () => {
             : state.kind === 'error'
               ? t('update.error')
               : t('update.hint')
+
+  if (store) {
+    return (
+      <div className="flex items-center gap-3 rounded-panel border border-line px-4 py-3">
+        <CheckCircle2 className="size-4 shrink-0 text-[#34C759]" />
+        <span className="text-[13px] text-text-muted">{t('update.store')}</span>
+      </div>
+    )
+  }
 
   return (
     <div className="flex items-center justify-between gap-4 rounded-panel border border-line px-4 py-3">

@@ -1,9 +1,11 @@
 import { check, type Update } from '@tauri-apps/plugin-updater'
 import { relaunch } from '@tauri-apps/plugin-process'
+import { isStoreBuild } from '@/lib/distribution'
 
 let pending: Update | null = null
 
 export const findUpdate = async () => {
+  if (await isStoreBuild()) return null
   try {
     pending = await check()
   } catch {

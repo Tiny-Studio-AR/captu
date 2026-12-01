@@ -172,7 +172,7 @@ pub async fn capture_screen(app: AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 pub fn main_ready(app: AppHandle, window: WebviewWindow) {
-    let started_hidden = std::env::args().any(|a| a == "--hidden");
+    let started_hidden = crate::store::started_by_system();
     let state = app.state::<AppState>();
     if !started_hidden && !state.main_shown.swap(true, Ordering::SeqCst) {
         let _ = window.show();
