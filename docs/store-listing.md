@@ -24,15 +24,16 @@ usuarios de otras cuentas. Debería quedar en "Para todas las edades" (IARC 3+).
 
 ## Funcionalidades restringidas
 
-La Store pregunta por qué el paquete pide estas dos. Texto para pegar:
+La Store pregunta por qué el paquete pide runFullTrust. Texto para pegar:
 
 - **runFullTrust:** Captu is a desktop screen capture tool. It needs full trust to
   capture every monitor and window, register global keyboard shortcuts and live in
   the notification area.
-- **unvirtualizedResources:** Captu offers an optional setting to open it with the
-  Print Screen key. That setting writes the Windows value
-  `HKCU\Control Panel\Keyboard\PrintScreenKeyForSnippingEnabled`, which has to reach
-  the real registry to take effect. Nothing else is written outside the package.
+
+El primer envío también pedía unvirtualizedResources para que la opción de Impr Pant
+cambiara el registro de Windows. Microsoft lo rechazó el 2-dic-2026, así que desde la
+0.1.2 la versión de la Store solo lee esa opción y lleva al usuario a la configuración
+de teclado de Windows para que la apague él. No volver a pedir ese permiso.
 
 ## Español (Argentina)
 
