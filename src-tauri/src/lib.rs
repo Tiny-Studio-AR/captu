@@ -8,8 +8,8 @@ mod scroll;
 mod settings;
 mod shortcuts;
 mod stash;
-mod store;
 mod state;
+mod store;
 mod tray;
 
 use tauri::{Manager, WindowEvent};
@@ -60,6 +60,8 @@ pub fn run() {
             printscreen::set_printscreen,
             printscreen::open_installed_apps,
             printscreen::screenshot_apps,
+            printscreen::printscreen_status,
+            printscreen::open_printscreen_settings,
             commands::reveal_last_saved,
             commands::main_ready,
             commands::toast_hide,

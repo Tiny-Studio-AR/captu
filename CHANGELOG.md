@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- In the Microsoft Store version, the Print Screen option guides you to the Windows setting
+  instead of changing it for you, and notices when you turn it off.
+
 ## 0.1.1
 
 - Saved captures are named after the window they show, like

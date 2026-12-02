@@ -23,12 +23,31 @@ fn set_windows_snipping(_enabled: bool) -> Result<(), String> {
     Ok(())
 }
 
+/// Si Windows sigue usando Impr Pant para el Recorte. Sin valor guardado, Windows 11 lo trae activado.
+#[cfg(windows)]
+fn windows_snipping_enabled() -> bool {
+    use winreg::RegKey;
+    use winreg::enums::HKEY_CURRENT_USER;
+    RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey("Control Panel\\Keyboard")
+        .and_then(|key| key.get_value::<u32, _>("PrintScreenKeyForSnippingEnabled"))
+        .map(|value| value != 0)
+        .unwrap_or(true)
+}
+
+#[cfg(not(windows))]
+fn windows_snipping_enabled() -> bool {
+    false
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PrintScreenResult {
     pub enabled: bool,
     pub taken: bool,
     pub apps: Vec<String>,
+    /// Versión de la Store: falta apagar la opción en la configuración de Windows.
+    pub windows: bool,
 }
 
 const KNOWN_APPS: &[(&str, &str)] = &[
@@ -103,9 +122,44 @@ fn save_area_shortcut(app: &AppHandle, accelerator: &str) -> Result<(), String> 
     store.save().map_err(|e| e.to_string())
 }
 
+/// La versión de la Store no puede escribir el registro de Windows: el usuario apaga la opción
+/// del Recorte desde la configuración y Captu solo lo comprueba.
+fn store_needs_windows_change(enable: bool) -> bool {
+    enable && crate::store::is_packaged() && windows_snipping_enabled()
+}
+
+#[tauri::command]
+pub async fn printscreen_status(app: AppHandle) -> PrintScreenResult {
+    let enabled = settings::load(&app).shortcut_area == KEY;
+    let windows = store_needs_windows_change(enabled);
+    if enabled && !windows {
+        shortcuts::register(&app);
+    }
+    PrintScreenResult {
+        enabled,
+        taken: false,
+        apps: if enabled {
+            screenshot_apps()
+        } else {
+            Vec::new()
+        },
+        windows,
+    }
+}
+
+#[tauri::command]
+pub async fn open_printscreen_settings(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener()
+        .open_url("ms-settings:easeofaccess-keyboard", None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub async fn set_printscreen(app: AppHandle, enable: bool) -> Result<PrintScreenResult, String> {
-    set_windows_snipping(!enable)?;
+    if !crate::store::is_packaged() {
+        set_windows_snipping(!enable)?;
+    }
     let accelerator = if enable {
         KEY.to_string()
     } else {
@@ -122,6 +176,7 @@ pub async fn set_printscreen(app: AppHandle, enable: bool) -> Result<PrintScreen
         } else {
             Vec::new()
         },
+        windows: store_needs_windows_change(enable),
     })
 }
 

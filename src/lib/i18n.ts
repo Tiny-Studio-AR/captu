@@ -81,6 +81,9 @@ const es = {
   'settings.printTaken':
     'Otra app de capturas tiene tomada Impr Pant. Cerrala o desinstalala para que la tecla abra Captu.',
   'settings.printApps': 'Ver apps instaladas',
+  'settings.printWindows':
+    'Falta un paso: en la configuración de Windows, apagá "Usar la tecla Impr Pant para abrir la captura de pantalla". Al volver, Captu lo detecta solo.',
+  'settings.printOpenWindows': 'Abrir configuración de Windows',
   'settings.printConflict':
     '{apps} está abierta y también usa Impr Pant. Cerrala o desinstalala para que la tecla abra solo Captu.',
   'welcome.printTitle': 'Usá la tecla de siempre',
@@ -254,6 +257,9 @@ const en: Record<MessageKey, string> = {
   'settings.printTaken':
     'Another screenshot app is holding Print Screen. Close or uninstall it so the key opens Captu.',
   'settings.printApps': 'See installed apps',
+  'settings.printWindows':
+    'One more step: in Windows settings, turn off "Use the Print screen key to open screen capture". Captu notices it when you come back.',
+  'settings.printOpenWindows': 'Open Windows settings',
   'settings.printConflict':
     '{apps} is open and also uses Print Screen. Close or uninstall it so the key only opens Captu.',
   'welcome.printTitle': 'Use the key you already know',

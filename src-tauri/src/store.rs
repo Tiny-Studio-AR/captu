@@ -46,11 +46,7 @@ fn is_on(state: windows::ApplicationModel::StartupTaskState) -> bool {
 
 #[tauri::command]
 pub async fn distribution() -> &'static str {
-    if is_packaged() {
-        "store"
-    } else {
-        "github"
-    }
+    if is_packaged() { "store" } else { "github" }
 }
 
 #[tauri::command]
