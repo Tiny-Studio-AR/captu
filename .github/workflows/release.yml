@@ -26,6 +26,17 @@ jobs:
 
       - run: npm ci
 
+      - name: Notas de la versión
+        id: notes
+        shell: bash
+        run: |
+          file="docs/release-notes/${GITHUB_REF_NAME#v}.md"
+          {
+            echo 'body<<NOTES_END'
+            if [ -f "$file" ]; then cat "$file"; else echo 'See CHANGELOG.md for what changed in this version.'; fi
+            echo 'NOTES_END'
+          } >> "$GITHUB_OUTPUT"
+
       - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -34,7 +45,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: Captu ${{ github.ref_name }}
-          releaseBody: See CHANGELOG.md for what changed in this version.
+          releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
           prerelease: false
           includeUpdaterJson: true
