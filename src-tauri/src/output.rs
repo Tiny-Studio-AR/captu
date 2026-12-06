@@ -60,13 +60,12 @@ pub fn toast<R: Runtime>(
         let (p, s) = (monitor.position(), monitor.size());
         Some((p.x, p.y, s.width, s.height))
     });
-    if let Some((x, y, width, height)) = area {
+    if let Some((x, y, width, _)) = area {
         let scale = window.scale_factor().unwrap_or(1.0);
         let w = (420.0 * scale) as i32;
-        let h = (96.0 * scale) as i32;
         let _ = window.set_position(PhysicalPosition::new(
             x + width as i32 / 2 - w / 2,
-            y + height as i32 - h - (64.0 * scale) as i32,
+            y + (16.0 * scale) as i32,
         ));
     }
     let _ = window.show();
@@ -124,10 +123,11 @@ pub fn name_from_title(title: &str) -> Option<String> {
     (!short.is_empty() && short != "Program Manager").then_some(short)
 }
 
-pub fn save_image<R: Runtime>(
+/// Ruta libre en la carpeta de capturas: "Nombre de la ventana AAAA-MM-DD HH.MM.SS.ext".
+pub fn new_file_path<R: Runtime>(
     app: &AppHandle<R>,
-    image: &RgbaImage,
     title: Option<&str>,
+    ext: &str,
 ) -> Result<PathBuf, String> {
     let settings = settings::load(app);
     let folder = settings::output_folder(app, &settings);
@@ -139,12 +139,21 @@ pub fn save_image<R: Runtime>(
         "{name} {}",
         chrono::Local::now().format("%Y-%m-%d %H.%M.%S")
     );
-    let ext = match settings.format {
+    Ok(unique_path(&folder, &stem, ext))
+}
+
+pub fn save_image<R: Runtime>(
+    app: &AppHandle<R>,
+    image: &RgbaImage,
+    title: Option<&str>,
+) -> Result<PathBuf, String> {
+    let format = settings::load(app).format;
+    let ext = match format {
         ImageFormat::Png => "png",
         ImageFormat::Jpg => "jpg",
     };
-    let path = unique_path(&folder, &stem, ext);
-    std::fs::write(&path, encode(image, settings.format)?).map_err(|e| e.to_string())?;
+    let path = new_file_path(app, title, ext)?;
+    std::fs::write(&path, encode(image, format)?).map_err(|e| e.to_string())?;
     Ok(path)
 }
 

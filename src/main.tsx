@@ -12,6 +12,7 @@ import { OverlayWindow } from '@/windows/overlay/OverlayWindow'
 import { PinWindow } from '@/windows/pin/PinWindow'
 import { NoteWindow } from '@/windows/note/NoteWindow'
 import { StashWindow } from '@/windows/stash/StashWindow'
+import { RecordHud } from '@/windows/record/RecordHud'
 import { ScrollHud } from '@/windows/scroll/ScrollHud'
 import { SettingsWindow } from '@/windows/settings/SettingsWindow'
 import { ToastWindow } from '@/windows/toast/ToastWindow'
@@ -69,6 +70,7 @@ const App = () => {
         {view === 'stash' && <StashWindow />}
         {view === 'note' && <NoteWindow />}
         {view === 'scroll' && <ScrollHud />}
+        {view === 'record' && <RecordHud />}
         {view === 'toast' && <ToastWindow />}
         {view === 'settings' &&
           (settings.onboarded ? (

@@ -16,6 +16,7 @@ export type Settings = {
   shortcutScreen: string
   shortcutText: string
   shortcutScroll: string
+  shortcutRecord: string
   shortcutNote: string
   onboarded: boolean
   markColor: string
@@ -33,6 +34,7 @@ export const defaultSettings: Settings = {
   shortcutScreen: 'CommandOrControl+Alt+P',
   shortcutText: 'CommandOrControl+Alt+T',
   shortcutScroll: 'CommandOrControl+Alt+D',
+  shortcutRecord: 'CommandOrControl+Alt+G',
   shortcutNote: 'CommandOrControl+Alt+N',
   onboarded: false,
   markColor: '#FF3B30',

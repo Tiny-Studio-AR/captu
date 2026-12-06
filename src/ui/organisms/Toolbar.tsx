@@ -5,6 +5,7 @@ import {
   Circle,
   Copy,
   Download,
+  Film,
   Grid3x3,
   MoveUpRight,
   Pencil,
@@ -19,9 +20,9 @@ import {
 import { useT } from '@/lib/i18n'
 import type { FinishAction } from '@/lib/ipc'
 import { Button, Tooltip } from '@/ui/atoms'
-import { ColorPicker, InkPicker, StrokePicker, ToolButton } from '@/ui/molecules'
+import { ColorPicker, FillPicker, InkPicker, StrokePicker, ToolButton } from '@/ui/molecules'
 import type { StrokeSize } from '@/ui/tokens'
-import type { Tool } from '@/windows/overlay/shapes'
+import type { Fill, Tool } from '@/windows/overlay/shapes'
 
 const StepIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
@@ -45,16 +46,21 @@ const Divider = () => <span className="mx-1 h-5 w-px shrink-0 bg-hud-line" aria-
 
 type ToolbarProps = {
   scrollMode: boolean
+  recordMode: boolean
   tool: Tool | null
   color: string
   stroke: StrokeSize
+  fill: Fill | null
+  recent: string[]
   canUndo: boolean
   onTool: (tool: Tool | null) => void
   onColor: (color: string) => void
   onStroke: (stroke: StrokeSize) => void
+  onFill: (fill: Fill) => void
   onUndo: () => void
   onAction: (action: FinishAction) => void
   onScroll: () => void
+  onRecord: () => void
   onCancel: () => void
   onPickColor: () => void
   style?: React.CSSProperties
@@ -64,16 +70,21 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
   (
     {
       scrollMode,
+      recordMode,
       tool,
       color,
       stroke,
+      fill,
+      recent,
       canUndo,
       onTool,
       onColor,
       onStroke,
+      onFill,
       onUndo,
       onAction,
       onScroll,
+      onRecord,
       onCancel,
       onPickColor,
       style,
@@ -91,18 +102,18 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
         className="absolute z-40 flex items-center gap-0.5 rounded-panel border border-hud-line bg-hud p-1 shadow-float"
         style={style}
       >
-        {scrollMode ? (
+        {scrollMode || recordMode ? (
           <>
             <ToolButton label={t('action.cancel')} hint="Esc" onClick={onCancel}>
               <X />
             </ToolButton>
             <Button
               variant="hud-primary"
-              icon={<ChevronsDown className="size-4" />}
-              onClick={onScroll}
+              icon={recordMode ? <Film className="size-4" /> : <ChevronsDown className="size-4" />}
+              onClick={recordMode ? onRecord : onScroll}
               className="ml-0.5"
             >
-              {t('action.scroll')}
+              {recordMode ? t('action.record') : t('action.scroll')}
             </Button>
           </>
         ) : (
@@ -123,10 +134,13 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
               value={color}
               label={t('tool.ink')}
               pickLabel={t('overlay.pickColor')}
+              recentLabel={t('overlay.recentColors')}
+              recent={recent}
               onChange={onColor}
               onPickFromScreen={onPickColor}
             />
             <StrokePicker value={stroke} onChange={onStroke} label={t('tool.stroke')} />
+            {fill && <FillPicker value={fill} onChange={onFill} label={t(`tool.fill.${fill}`)} />}
             <ColorPicker value={color} onChange={onColor} label={t('tool.color')} />
             <Divider />
             <ToolButton label={t('action.undo')} hint="Ctrl+Z" onClick={onUndo}>
@@ -138,6 +152,9 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
             <Divider />
             <ToolButton label={t('action.cancel')} hint="Esc" onClick={onCancel}>
               <X />
+            </ToolButton>
+            <ToolButton label={t('action.record')} hint="G" onClick={onRecord}>
+              <Film />
             </ToolButton>
             <ToolButton label={t('action.pin')} onClick={() => onAction('pin')}>
               <Pin />

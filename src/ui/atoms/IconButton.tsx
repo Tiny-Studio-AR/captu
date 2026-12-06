@@ -26,7 +26,7 @@ export const IconButton = ({
       tone === 'hud'
         ? active
           ? 'bg-brand text-white'
-          : 'text-hud-text hover:bg-hud-raised hover:text-white'
+          : 'text-hud-text hover:bg-hud-raised hover:text-hud-strong'
         : active
           ? 'bg-subtle text-text'
           : 'text-text-soft hover:bg-subtle hover:text-text',

@@ -25,6 +25,7 @@ pub struct Settings {
     pub shortcut_screen: String,
     pub shortcut_text: String,
     pub shortcut_scroll: String,
+    pub shortcut_record: String,
     pub shortcut_note: String,
     pub version: u32,
 }
@@ -43,6 +44,7 @@ impl Default for Settings {
             shortcut_screen: "CommandOrControl+Alt+P".into(),
             shortcut_text: "CommandOrControl+Alt+T".into(),
             shortcut_scroll: "CommandOrControl+Alt+D".into(),
+            shortcut_record: "CommandOrControl+Alt+G".into(),
             shortcut_note: "CommandOrControl+Alt+N".into(),
             version: SETTINGS_VERSION,
         }

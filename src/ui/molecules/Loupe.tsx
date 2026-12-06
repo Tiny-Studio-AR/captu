@@ -51,7 +51,7 @@ export const Loupe = ({ source, x, y, hex, left, top, copyHint }: LoupeProps) =>
         <span className="whitespace-nowrap text-hud-muted">
           {x}, {y}
         </span>
-        <span className="flex items-center gap-1.5 text-white">
+        <span className="flex items-center gap-1.5 text-hud-strong">
           <span
             className="size-2.5 rounded-[3px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]"
             style={{ background: hex }}
@@ -60,7 +60,7 @@ export const Loupe = ({ source, x, y, hex, left, top, copyHint }: LoupeProps) =>
         </span>
       </div>
       <div className="flex items-center gap-1.5 border-t border-hud-line px-2 py-1.5 text-[11px] text-hud-muted">
-        <kbd className="rounded-[4px] border border-hud-line px-1 font-mono text-[10px] text-white">
+        <kbd className="rounded-[4px] border border-hud-line px-1 font-mono text-[10px] text-hud-strong">
           C
         </kbd>
         {copyHint}

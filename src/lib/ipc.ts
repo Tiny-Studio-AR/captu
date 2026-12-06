@@ -1,6 +1,6 @@
 import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 
-export type CaptureMode = 'area' | 'text' | 'scroll'
+export type CaptureMode = 'area' | 'text' | 'scroll' | 'record'
 
 export type WindowRect = { x: number; y: number; width: number; height: number; title: string }
 
@@ -74,4 +74,7 @@ export const ipc = {
   startScroll: (monitor: number, left: number, top: number, width: number, height: number) =>
     invoke<void>('start_scroll', { monitor, left, top, width, height }),
   stopScroll: () => invoke<void>('stop_scroll'),
+  startRecord: (monitor: number, left: number, top: number, width: number, height: number) =>
+    invoke<void>('start_record', { monitor, left, top, width, height }),
+  stopRecord: () => invoke<void>('stop_record'),
 }

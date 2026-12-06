@@ -15,7 +15,7 @@ const variants: Record<Variant, string> = {
   secondary:
     'border border-line-strong bg-canvas text-text hover:bg-subtle active:bg-line-strong/60',
   ghost: 'text-text-soft hover:bg-subtle hover:text-text',
-  'hud-primary': 'bg-white text-ink hover:bg-[#ececef]',
+  'hud-primary': 'bg-hud-strong text-hud hover:opacity-90',
 }
 
 export const Button = ({

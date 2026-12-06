@@ -124,23 +124,58 @@ pub fn prewarm_overlays<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
+fn grab_some_frames() -> Result<Vec<Frame>, String> {
+    match grab_frames()? {
+        frames if frames.is_empty() => Err("No se encontró ningún monitor".into()),
+        frames => Ok(frames),
+    }
+}
+
 pub fn start<R: Runtime>(app: &AppHandle<R>, mode: CaptureMode) -> Result<(), String> {
     let state = app.state::<AppState>();
     if state.capturing.swap(true, Ordering::SeqCst) {
         return Ok(());
     }
-    let frames = match grab_frames() {
-        Ok(frames) if !frames.is_empty() => frames,
-        Ok(_) => {
-            state.capturing.store(false, Ordering::SeqCst);
-            return Err("No se encontró ningún monitor".into());
-        }
-        Err(error) => {
-            state.capturing.store(false, Ordering::SeqCst);
-            return Err(error);
-        }
-    };
+    let result = grab_some_frames().and_then(|frames| present(app, mode, frames));
+    if result.is_err() {
+        state.capturing.store(false, Ordering::SeqCst);
+    }
+    result
+}
 
+/// Para el menú de la bandeja y los atajos, que corren en el hilo principal: la imagen de los
+/// monitores se saca en segundo plano y solo el armado de las ventanas vuelve al hilo principal,
+/// así la app nunca deja de responder.
+pub fn begin<R: Runtime>(app: &AppHandle<R>, mode: CaptureMode) {
+    if app
+        .state::<AppState>()
+        .capturing
+        .swap(true, Ordering::SeqCst)
+    {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let frames = grab_some_frames();
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || {
+            let result = frames.and_then(|f| present(&handle, mode, f));
+            if result.is_err() {
+                handle
+                    .state::<AppState>()
+                    .capturing
+                    .store(false, Ordering::SeqCst);
+            }
+        });
+    });
+}
+
+fn present<R: Runtime>(
+    app: &AppHandle<R>,
+    mode: CaptureMode,
+    frames: Vec<Frame>,
+) -> Result<(), String> {
+    let state = app.state::<AppState>();
     let session = state.session.fetch_add(1, Ordering::SeqCst) + 1;
     *state.mode.lock().unwrap() = Some(mode);
 
@@ -209,4 +244,29 @@ pub fn monitor_under_cursor<R: Runtime>(app: &AppHandle<R>) -> Option<Monitor> {
 
 pub fn capture_monitor(monitor: &Monitor) -> Result<RgbaImage, String> {
     monitor.capture_image().map_err(|e| e.to_string())
+}
+
+/// Título de la ventana que está bajo el centro de una zona del monitor, para nombrar el archivo.
+pub fn window_title_at<R: Runtime>(
+    app: &AppHandle<R>,
+    monitor: usize,
+    left: u32,
+    top: u32,
+    width: u32,
+    height: u32,
+) -> Option<String> {
+    let state = app.state::<AppState>();
+    let frames = state.frames.lock().unwrap();
+    let frame = frames.get(monitor)?;
+    let (cx, cy) = (
+        left as i32 + width as i32 / 2,
+        top as i32 + height as i32 / 2,
+    );
+    frame
+        .windows
+        .iter()
+        .find(|w| {
+            cx >= w.x && cx <= w.x + w.width as i32 && cy >= w.y && cy <= w.y + w.height as i32
+        })
+        .map(|w| w.title.clone())
 }

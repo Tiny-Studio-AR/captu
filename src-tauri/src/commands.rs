@@ -8,7 +8,7 @@ use tauri_plugin_clipboard_manager::ClipboardExt;
 
 use crate::capture::{self, OverlaySession};
 use crate::state::{AppState, CaptureMode, ToastPayload};
-use crate::{ocr, output, scroll, settings, shortcuts};
+use crate::{ocr, output, record, scroll, settings, shortcuts};
 
 #[tauri::command]
 pub fn overlay_session(app: AppHandle, window: WebviewWindow) -> Option<OverlaySession> {
@@ -199,7 +199,7 @@ pub async fn reveal_last_saved(app: AppHandle) -> Result<(), String> {
         let toast = state.toast.lock().unwrap();
         toast
             .as_ref()
-            .filter(|t| t.kind == "saved" || t.kind == "copied")
+            .filter(|t| t.kind == "saved" || t.kind == "copied" || t.kind == "gif")
             .and_then(|t| t.detail.clone())
     };
     match path {
@@ -216,9 +216,10 @@ pub fn toast_current(app: AppHandle) -> Option<ToastPayload> {
     app.state::<AppState>().toast.lock().unwrap().clone()
 }
 
+/// El aviso se cierra del todo: dejarlo oculto mantiene un navegador entero en memoria.
 #[tauri::command]
-pub fn toast_hide(window: WebviewWindow) {
-    let _ = window.hide();
+pub async fn toast_hide(window: WebviewWindow) {
+    let _ = window.destroy();
 }
 
 #[tauri::command]
@@ -428,4 +429,22 @@ pub async fn start_scroll(
 #[tauri::command]
 pub fn stop_scroll(app: AppHandle) {
     scroll::stop(&app);
+}
+
+#[tauri::command]
+pub async fn start_record(
+    app: AppHandle,
+    monitor: usize,
+    left: u32,
+    top: u32,
+    width: u32,
+    height: u32,
+) -> Result<(), String> {
+    let title = capture::window_title_at(&app, monitor, left, top, width, height);
+    record::start(app, monitor, left, top, width, height, title)
+}
+
+#[tauri::command]
+pub async fn stop_record(app: AppHandle) {
+    record::stop(&app);
 }

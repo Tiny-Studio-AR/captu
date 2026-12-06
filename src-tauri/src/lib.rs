@@ -4,6 +4,7 @@ mod ocr;
 mod output;
 mod printscreen;
 mod protocol;
+mod record;
 mod scroll;
 mod settings;
 mod shortcuts;
@@ -69,6 +70,8 @@ pub fn run() {
             commands::apply_settings,
             commands::start_scroll,
             commands::stop_scroll,
+            commands::start_record,
+            commands::stop_record,
             store::distribution,
             store::autostart_enabled,
             store::set_autostart,
@@ -82,13 +85,11 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            if window.label() == "main" || window.label() == "stash" {
+            if window.label() == "main" {
                 if let WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
                     let _ = window.hide();
-                    if window.label() == "main" {
-                        tray::hint_once(window.app_handle());
-                    }
+                    tray::hint_once(window.app_handle());
                 }
             }
         })

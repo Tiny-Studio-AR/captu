@@ -177,6 +177,12 @@ const shortcutRows: Array<{
     id: 'scroll',
   },
   {
+    key: 'shortcutRecord',
+    label: 'settings.shortcutRecord',
+    hint: 'settings.shortcutRecordHint',
+    id: 'record',
+  },
+  {
     key: 'shortcutNote',
     label: 'settings.shortcutNote',
     hint: 'settings.shortcutNoteHint',
@@ -208,6 +214,7 @@ const Shortcuts = ({ settings, update }: SettingsWindowProps) => {
       shortcutScreen: defaultSettings.shortcutScreen,
       shortcutText: defaultSettings.shortcutText,
       shortcutScroll: defaultSettings.shortcutScroll,
+      shortcutRecord: defaultSettings.shortcutRecord,
       shortcutNote: defaultSettings.shortcutNote,
     })
     setFailed(await ipc.applySettings())

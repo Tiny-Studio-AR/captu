@@ -21,11 +21,12 @@
   --color-text-muted: #77777a;
   --color-danger: #c4271e;
 
-  --color-hud: #1c1c22;
-  --color-hud-raised: #2a2a33;
-  --color-hud-line: #2e2e38;
-  --color-hud-text: #c9c9d1;
-  --color-hud-muted: #8a8a94;
+  --color-hud: #ffffff;
+  --color-hud-raised: #f0f0f3;
+  --color-hud-line: #e2e2e8;
+  --color-hud-text: #45454f;
+  --color-hud-muted: #85858f;
+  --color-hud-strong: #16161d;
 
   --radius-control: 8px;
   --radius-panel: 12px;
@@ -54,6 +55,12 @@
   --color-text-soft: #b8b8c0;
   --color-text-muted: #85858e;
   --color-danger: #ff6a61;
+  --color-hud: #1c1c22;
+  --color-hud-raised: #2a2a33;
+  --color-hud-line: #2e2e38;
+  --color-hud-text: #c9c9d1;
+  --color-hud-muted: #8a8a94;
+  --color-hud-strong: #ffffff;
 }
 
 :root[data-theme='light'] {

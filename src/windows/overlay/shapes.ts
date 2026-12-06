@@ -4,10 +4,22 @@ export type Rect = { x: number; y: number; width: number; height: number }
 
 export type Tool = 'rect' | 'ellipse' | 'line' | 'arrow' | 'pen' | 'blur' | 'text' | 'step'
 
+export type Fill = 'none' | 'soft' | 'solid'
+
+export const fillOrder: Fill[] = ['none', 'soft', 'solid']
+
+export const canFill = (kind: Tool | Shape['kind'] | null | undefined) =>
+  kind === 'rect' || kind === 'ellipse'
+
 type Base = { color: string; stroke: number }
 
 export type Shape =
-  | (Base & { kind: 'rect' | 'ellipse' | 'line' | 'arrow' | 'blur'; from: Point; to: Point })
+  | (Base & {
+      kind: 'rect' | 'ellipse' | 'line' | 'arrow' | 'blur'
+      from: Point
+      to: Point
+      fill?: Fill
+    })
   | (Base & { kind: 'pen'; points: Point[] })
   | (Base & { kind: 'text'; at: Point; text: string; size: number })
   | (Base & { kind: 'step'; at: Point; n: number })
@@ -137,6 +149,14 @@ export const hitTest = (shape: Shape, p: Point, tolerance: number) => {
     case 'rect':
     case 'ellipse': {
       const r = shapeBounds(shape)
+      if (shape.fill && shape.fill !== 'none') {
+        return (
+          p.x >= r.x - reach &&
+          p.x <= r.x + r.width + reach &&
+          p.y >= r.y - reach &&
+          p.y <= r.y + r.height + reach
+        )
+      }
       const inside =
         p.x >= r.x - reach &&
         p.x <= r.x + r.width + reach &&
@@ -174,6 +194,14 @@ export const translateShape = (shape: Shape, dx: number, dy: number): Shape => {
   }
 }
 
+const fillPath = (ctx: CanvasRenderingContext2D, fill: Fill | undefined) => {
+  if (!fill || fill === 'none') return
+  ctx.save()
+  ctx.globalAlpha = fill === 'soft' ? 0.3 : 1
+  ctx.fill()
+  ctx.restore()
+}
+
 export const drawShape = (
   ctx: CanvasRenderingContext2D,
   shape: Shape,
@@ -191,6 +219,7 @@ export const drawShape = (
       const r = normalize(shape.from, shape.to)
       ctx.beginPath()
       ctx.roundRect(r.x, r.y, r.width, r.height, Math.min(shape.stroke, 6))
+      fillPath(ctx, shape.fill)
       ctx.stroke()
       break
     }
@@ -206,6 +235,7 @@ export const drawShape = (
         0,
         Math.PI * 2,
       )
+      fillPath(ctx, shape.fill)
       ctx.stroke()
       break
     }

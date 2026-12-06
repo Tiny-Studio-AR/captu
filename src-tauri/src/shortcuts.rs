@@ -12,10 +12,14 @@ enum Action {
 }
 
 fn run(app: &AppHandle, action: Action) {
+    if let Action::Capture(mode) = action {
+        capture::begin(app, mode);
+        return;
+    }
     let app = app.clone();
     let _ = app.clone().run_on_main_thread(move || {
         let _ = match action {
-            Action::Capture(mode) => capture::start(&app, mode),
+            Action::Capture(_) => Ok(()),
             Action::Screen => commands::capture_screen_to_file(&app),
             Action::Note => {
                 output::open_note(&app);
@@ -45,6 +49,11 @@ pub fn register(app: &AppHandle) -> Vec<String> {
             "scroll",
             settings.shortcut_scroll,
             Action::Capture(CaptureMode::Scroll),
+        ),
+        (
+            "record",
+            settings.shortcut_record,
+            Action::Capture(CaptureMode::Record),
         ),
         ("note", settings.shortcut_note, Action::Note),
     ];

@@ -11,6 +11,7 @@ pub enum CaptureMode {
     Area,
     Text,
     Scroll,
+    Record,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -55,6 +56,7 @@ pub struct AppState {
     pub pins: Mutex<HashMap<u32, RgbaImage>>,
     pub stash: Mutex<Vec<StashItem>>,
     pub scroll_stop: AtomicBool,
+    pub record_stop: AtomicBool,
     pub main_shown: AtomicBool,
     pub toast: Mutex<Option<ToastPayload>>,
     next_id: AtomicU32,

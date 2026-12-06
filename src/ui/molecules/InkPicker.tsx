@@ -8,6 +8,8 @@ type InkPickerProps = {
   value: string
   label: string
   pickLabel: string
+  recentLabel: string
+  recent: string[]
   onChange: (color: string) => void
   onPickFromScreen: () => void
 }
@@ -60,6 +62,8 @@ export const InkPicker = ({
   value,
   label,
   pickLabel,
+  recentLabel,
+  recent,
   onChange,
   onPickFromScreen,
 }: InkPickerProps) => {
@@ -144,7 +148,7 @@ export const InkPicker = ({
                 }
               }}
               onKeyDown={(event) => event.stopPropagation()}
-              className="h-7 min-w-0 flex-1 rounded-control border border-hud-line bg-hud-raised px-2 font-mono text-[12px] text-white uppercase outline-none focus:border-white/40"
+              className="h-7 min-w-0 flex-1 rounded-control border border-hud-line bg-hud-raised px-2 font-mono text-[12px] text-hud-strong uppercase outline-none focus:border-hud-muted"
             />
             <Tooltip content={pickLabel}>
               <IconButton
@@ -160,6 +164,28 @@ export const InkPicker = ({
               </IconButton>
             </Tooltip>
           </div>
+          {recent.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[11px] text-hud-muted">{recentLabel}</span>
+              <div className="flex gap-1.5">
+                {recent.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    title={color}
+                    aria-label={color}
+                    onClick={() => {
+                      setHsv(hexToHsv(color))
+                      setDraft(color)
+                      onChange(color)
+                    }}
+                    className="size-5 rounded-[5px] shadow-[inset_0_0_0_1px_var(--color-hud-line)] transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-white"
+                    style={{ background: color }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0
+
+- Record GIF: select an area and record up to 30 seconds. The GIF is saved in your captures
+  folder, named after the window. Ctrl + Alt + G, the G key inside capture mode, or the tray menu.
+- Rectangles and ellipses can be filled, solid or soft.
+- The selection can be resized after drawing, even with a tool selected.
+- The color picker remembers the last colors you picked or copied.
+- The toolbar is centered under the selection, and the toolbar, notices and magnifier follow the
+  light or dark theme.
+- Notices appear at the top of the screen.
+- Captures started from the tray or a shortcut no longer make the app stop responding on slow
+  computers.
+- Uses less memory: notices and the stash close completely when you are done with them.
+
 ## 0.1.2
 
 - In the Microsoft Store version, the Print Screen option guides you to the Windows setting

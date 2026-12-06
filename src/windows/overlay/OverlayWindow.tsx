@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Check, Loader2, ScanText } from 'lucide-react'
 import { writeText } from '@tauri-apps/plugin-clipboard-manager'
 import { useT } from '@/lib/i18n'
+import { recentColors, rememberColor } from '@/lib/recentColors'
 import { ipc, type FinishAction } from '@/lib/ipc'
 import { Loupe, Toast } from '@/ui/molecules'
 import { SelectionFrame, Toolbar, type Handle } from '@/ui/organisms'
@@ -11,10 +12,12 @@ import {
   drawShape,
   hitTest,
   normalize,
+  canFill,
   shapeBounds,
   textBox,
   textFont,
   translateShape,
+  type Fill,
   type Point,
   type Rect,
   type Shape,
@@ -139,6 +142,8 @@ const Editor = ({
   const [tool, setTool] = useState<Tool | null>(null)
   const [color, setColor] = useState(markColor)
   const [stroke, setStroke] = useState<StrokeSize>('m')
+  const [fill, setFill] = useState<Fill>('none')
+  const [recent, setRecent] = useState(recentColors)
   const [shapes, setShapes] = useState<Shape[]>([])
   const [history, setHistory] = useState<Shape[][]>([])
   const [selected, setSelected] = useState<number | null>(null)
@@ -334,6 +339,12 @@ const Editor = ({
     ipc.startScroll(session.monitor, r.x, r.y, r.width, r.height)
   }, [physicalSelection, session.monitor])
 
+  const startRecord = useCallback(() => {
+    if (!physicalSelection || physicalSelection.width < 8 || physicalSelection.height < 8) return
+    const r = physicalSelection
+    ipc.startRecord(session.monitor, r.x, r.y, r.width, r.height)
+  }, [physicalSelection, session.monitor])
+
   const enterEditing = useCallback(
     (rect: Rect) => {
       setSelection(rect)
@@ -369,13 +380,15 @@ const Editor = ({
   )
 
   const applyToSelected = useCallback(
-    (patch: { color?: string; stroke?: StrokeSize }) => {
+    (patch: { color?: string; stroke?: StrokeSize; fill?: Fill }) => {
       if (selected === null) return
       const shape = shapes[selected]
       if (!shape) return
+      if (patch.fill && !canFill(shape.kind)) return
       const next: Shape = {
         ...shape,
         ...(patch.color ? { color: patch.color } : {}),
+        ...(patch.fill ? { fill: patch.fill } : {}),
         ...(patch.stroke
           ? shape.kind === 'text'
             ? { size: textSizes[patch.stroke] * ratio }
@@ -417,6 +430,8 @@ const Editor = ({
 
     if (picking) {
       chooseColor(pixel.hex)
+      rememberColor(pixel.hex)
+      setRecent(recentColors())
       setPicking(false)
       return
     }
@@ -464,7 +479,14 @@ const Editor = ({
     setDraft(
       tool === 'pen'
         ? { kind: 'pen', points: [at], color, stroke: physicalStroke }
-        : { kind: tool, from: at, to: at, color, stroke: physicalStroke },
+        : {
+            kind: tool,
+            from: at,
+            to: at,
+            color,
+            stroke: physicalStroke,
+            ...(canFill(tool) ? { fill } : {}),
+          },
     )
   }
 
@@ -597,6 +619,8 @@ const Editor = ({
       if (phase === 'idle') {
         if (key === 'c' && !ctrl) {
           writeText(pixel.hex)
+          rememberColor(pixel.hex)
+          setRecent(recentColors())
           flash(
             <span className="size-3 rounded-[3px]" style={{ background: pixel.hex }} />,
             `${t('overlay.colorCopied')} ${pixel.hex}`,
@@ -616,6 +640,10 @@ const Editor = ({
 
       if (session.mode === 'scroll') {
         if (key === 'enter') startScroll()
+        return
+      }
+      if (session.mode === 'record') {
+        if (key === 'enter') startRecord()
         return
       }
       const nudge = key.startsWith('arrow')
@@ -642,6 +670,8 @@ const Editor = ({
         finish('copy')
       } else if (key === 'q' && !ctrl) {
         finish('stash')
+      } else if (key === 'g' && !ctrl) {
+        startRecord()
       } else if (!ctrl && toolKeys[key]) {
         setSelected(null)
         setTool((current) => (current === toolKeys[key] ? null : toolKeys[key]))
@@ -682,6 +712,7 @@ const Editor = ({
     flash,
     enterEditing,
     startScroll,
+    startRecord,
     commit,
     undo,
     editText,
@@ -695,7 +726,8 @@ const Editor = ({
     let top = selection.y + selection.height + gap
     if (top + height > viewH - gap) top = selection.y - height - gap
     if (top < gap) top = selection.y + selection.height - height - gap
-    const left = Math.max(gap, Math.min(viewW - width - gap, selection.x + selection.width - width))
+    const centered = selection.x + selection.width / 2 - width / 2
+    const left = Math.max(gap, Math.min(viewW - width - gap, centered))
     return { top, left }
   }, [selection, toolbarSize, viewW, viewH])
 
@@ -738,7 +770,9 @@ const Editor = ({
       ? 'overlay.hintText'
       : session.mode === 'scroll'
         ? 'overlay.hintScroll'
-        : 'overlay.hint'
+        : session.mode === 'record'
+          ? 'overlay.hintRecord'
+          : 'overlay.hint'
 
   const textCss = text
     ? (() => {
@@ -826,7 +860,7 @@ const Editor = ({
           rect={selection}
           pixelWidth={physicalSelection.width}
           pixelHeight={physicalSelection.height}
-          editable={phase === 'editing' && !tool && !picking}
+          editable={phase === 'editing' && !picking && !text}
           movable={phase === 'editing' && !tool && !picking}
           onMoveDown={onFrameDown}
           onHandleDown={(handle) => setGesture({ kind: 'resize', handle, origin: selection })}
@@ -929,9 +963,23 @@ const Editor = ({
           ref={toolbarRef}
           style={toolbarStyle}
           scrollMode={session.mode === 'scroll'}
+          recordMode={session.mode === 'record'}
+          onRecord={startRecord}
           tool={tool}
           color={selected !== null ? (shapes[selected]?.color ?? color) : color}
           stroke={stroke}
+          recent={recent}
+          fill={
+            selected !== null && shapes[selected] && canFill(shapes[selected].kind)
+              ? ((shapes[selected] as { fill?: Fill }).fill ?? 'none')
+              : selected === null && canFill(tool)
+                ? fill
+                : null
+          }
+          onFill={(next) => {
+            setFill(next)
+            applyToSelected({ fill: next })
+          }}
           canUndo={history.length > 0}
           onTool={(next) => {
             setSelected(null)
@@ -979,7 +1027,7 @@ const Editor = ({
 
       {picking && (
         <div className="pointer-events-none absolute inset-x-0 top-6 z-50 flex justify-center">
-          <div className="rounded-panel border border-hud-line bg-hud px-3.5 py-2 text-[13px] text-white shadow-float">
+          <div className="rounded-panel border border-hud-line bg-hud px-3.5 py-2 text-[13px] text-hud-strong shadow-float">
             {t('overlay.pickHint')}
           </div>
         </div>
@@ -987,19 +1035,19 @@ const Editor = ({
 
       {phase === 'idle' && (
         <div className="pointer-events-none absolute inset-x-0 top-6 flex justify-center">
-          <div className="flex items-center gap-4 rounded-panel border border-hud-line bg-hud py-2 pr-2 pl-3.5 text-[13px] text-white shadow-float">
+          <div className="flex items-center gap-4 rounded-panel border border-hud-line bg-hud py-2 pr-2 pl-3.5 text-[13px] text-hud-strong shadow-float">
             <span>{t(hint)}</span>
             <span className="flex items-center gap-3 border-l border-hud-line pl-3 text-[12px] text-hud-muted">
               {session.mode === 'area' && (
                 <span className="flex items-center gap-1.5">
-                  <kbd className="rounded-[4px] border border-hud-line px-1.5 font-mono text-[11px] text-white">
+                  <kbd className="rounded-[4px] border border-hud-line px-1.5 font-mono text-[11px] text-hud-strong">
                     Enter
                   </kbd>
                   {t('overlay.fullScreen')}
                 </span>
               )}
               <span className="flex items-center gap-1.5">
-                <kbd className="rounded-[4px] border border-hud-line px-1.5 font-mono text-[11px] text-white">
+                <kbd className="rounded-[4px] border border-hud-line px-1.5 font-mono text-[11px] text-hud-strong">
                   Esc
                 </kbd>
                 {t('overlay.exit')}

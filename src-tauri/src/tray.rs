@@ -59,6 +59,13 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         true,
         accel(&s.shortcut_scroll),
     )?;
+    let record = MenuItem::with_id(
+        app,
+        "record",
+        t("Grabar GIF", "Record GIF"),
+        true,
+        accel(&s.shortcut_record),
+    )?;
     let note = MenuItem::with_id(
         app,
         "note",
@@ -84,6 +91,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &screen,
             &text,
             &scroll,
+            &record,
             &sep()?,
             &note,
             &stash,
@@ -110,9 +118,10 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .menu(&menu)
         .show_menu_on_left_click(true)
         .on_menu_event(|app, event| match event.id().as_ref() {
-            "area" => drop(capture::start(app, CaptureMode::Area)),
-            "text" => drop(capture::start(app, CaptureMode::Text)),
-            "scroll" => drop(capture::start(app, CaptureMode::Scroll)),
+            "area" => capture::begin(app, CaptureMode::Area),
+            "text" => capture::begin(app, CaptureMode::Text),
+            "scroll" => capture::begin(app, CaptureMode::Scroll),
+            "record" => capture::begin(app, CaptureMode::Record),
             "screen" => drop(commands::capture_screen_to_file(app)),
             "note" => output::open_note(app),
             "stash" => output::show_stash(app),

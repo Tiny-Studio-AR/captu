@@ -1,6 +1,6 @@
 [package]
 name = "captu"
-version = "0.1.2"
+version = "0.2.0"
 description = "Capturas de pantalla con marcado, de Tiny Studio"
 authors = ["Tiny Studio <https://tinystudioar.com>"]
 license = "Apache-2.0"
@@ -23,7 +23,7 @@ tauri-plugin-clipboard-manager = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-store = "2"
 xcap = { version = "0.9.11", default-features = false }
-image = { version = "0.25.10", default-features = false, features = ["bmp", "jpeg", "png"] }
+image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "jpeg", "png"] }
 chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
 sys-locale = "0.3.2"
 tauri-plugin-process = "2"

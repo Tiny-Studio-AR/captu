@@ -16,7 +16,7 @@ export const ScrollHud = () => {
   }, [])
 
   return (
-    <div className="flex size-full items-center justify-between gap-3 border border-hud-line bg-hud pr-1.5 pl-3.5 text-white">
+    <div className="flex size-full items-center justify-between gap-3 border border-hud-line bg-hud pr-1.5 pl-3.5 text-hud-strong">
       <div className="flex min-w-0 items-center gap-2.5">
         <span className="size-2 shrink-0 animate-pulse rounded-full bg-brand" aria-hidden />
         <div className="min-w-0 leading-tight">

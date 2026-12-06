@@ -3,6 +3,7 @@ import {
   Archive,
   Check,
   Download,
+  Film,
   FolderOpen,
   NotebookPen,
   PanelBottom,
@@ -28,6 +29,7 @@ const content: Record<string, { icon: React.ReactNode; title: MessageKey; body: 
   stashed: { icon: <Archive />, title: 'toast.stashed', body: 'toast.stashedBody' },
   noted: { icon: <NotebookPen />, title: 'toast.noted', body: 'toast.stashedBody' },
   scrolled: { icon: <ScrollText />, title: 'toast.scrolled', body: 'toast.scrolledBody' },
+  gif: { icon: <Film />, title: 'toast.gif', body: 'toast.gifBody' },
   tray: { icon: <PanelBottom />, title: 'toast.tray', body: 'toast.trayBody' },
   update: { icon: <Download />, title: 'toast.update', body: 'toast.updateBody' },
 }
@@ -76,7 +78,8 @@ export const ToastWindow = () => {
   const clickable = (toast.kind !== 'copied' || copiedAndSaved) && toast.kind !== 'tray'
 
   const onClick = () => {
-    if (toast.kind === 'saved' || copiedAndSaved) invoke('reveal_last_saved').catch(() => undefined)
+    if (toast.kind === 'saved' || toast.kind === 'gif' || copiedAndSaved)
+      invoke('reveal_last_saved').catch(() => undefined)
     else if (toast.kind === 'update') emitTo('main', 'install-update')
     else if (clickable) ipc.openStash()
     hide()
@@ -89,16 +92,16 @@ export const ToastWindow = () => {
         onClick={onClick}
         onMouseEnter={() => window.clearTimeout(timer.current)}
         onMouseLeave={schedule}
-        className="flex w-full items-center gap-3 rounded-panel border border-hud-line bg-hud px-4 py-3 text-left shadow-float transition-[opacity,transform] duration-150 ease-out [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:stroke-[1.75] [&>svg]:text-white"
+        className="flex w-full items-center gap-3 rounded-panel border border-hud-line bg-hud px-4 py-3 text-left shadow-float transition-[opacity,transform] duration-150 ease-out [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:stroke-[1.75] [&>svg]:text-hud-strong"
         style={{
           opacity: visible ? 1 : 0,
-          transform: visible ? 'translateY(0)' : 'translateY(6px)',
+          transform: visible ? 'translateY(0)' : 'translateY(-6px)',
           cursor: clickable ? 'pointer' : 'default',
         }}
       >
         {item.icon}
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-medium text-white">{t(item.title)}</span>
+          <span className="block text-[13px] font-medium text-hud-strong">{t(item.title)}</span>
           <span className="block truncate text-[12px] text-hud-muted">{body}</span>
         </span>
         <img
