@@ -17,7 +17,7 @@ pantalla, la marcás y la copiás. Esa es toda la idea.
 - **Selección precisa.** Guías de lado a lado, lupa con la posición y el color
   del píxel, la medida de la selección y flechas para mover de a un píxel.
 - **Marcado.** Recuadro, círculo, línea, flecha, lápiz, desenfoque, texto y
-  números de paso, en cualquier color y tres grosores. El color se elige de
+  números de paso, en cualquier color y tres grosores, con relleno opcional. El color se elige de
   una paleta o directo de la captura. Todo lo que dibujás se puede seleccionar,
   mover, cambiar de tamaño o de color y borrar, y el texto se edita con doble
   clic.
@@ -34,6 +34,8 @@ pantalla, la marcás y la copiás. Esa es toda la idea.
   reconocimiento que trae Windows, nada sale de tu compu.
 - **Captura con scroll.** Elegís una zona que se desplaza y Captu arma la página
   entera en una sola imagen. En prueba.
+- **Grabar GIF.** Elegís una zona y grabás hasta 30 segundos. El GIF queda en tu carpeta
+  de capturas, listo para pegar en un chat o un ticket.
 - **Claro y oscuro.** Sigue a Windows o queda en el que elijas.
 
 ## Privacidad
@@ -51,6 +53,7 @@ texto corre en tu compu. Más detalles en [SECURITY.md](SECURITY.md).
 | Capturar pantalla a archivo | Ctrl + Alt + P |
 | Capturar texto | Ctrl + Alt + T |
 | Capturar con scroll | Ctrl + Alt + D |
+| Grabar GIF | Ctrl + Alt + G |
 | Nota rápida | Ctrl + Alt + N |
 
 Todos se cambian desde Ajustes. También podés hacer que la tecla Impr Pant abra
@@ -63,6 +66,7 @@ Dentro del modo captura:
 | Enter o Ctrl + C | Copiar |
 | Ctrl + S | Guardar en archivo |
 | Q | Mandar al baúl |
+| G | Grabar un GIF de la zona |
 | R E L A P B T N | Recuadro, círculo, línea, flecha, lápiz, desenfoque, texto, paso |
 | Shift al dibujar | Formas cuadradas y líneas a 45° |
 | Supr | Borrar la forma seleccionada |

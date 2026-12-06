@@ -17,7 +17,7 @@ it up and copy it. That is the whole idea.
 - **Precise selection.** Full-screen guides, a magnifier with the pixel position
   and color, the selection size in pixels, and arrow keys for one-pixel moves.
 - **Markup.** Rectangle, ellipse, line, arrow, pen, blur, text and step numbers,
-  in any color and three stroke sizes. Pick the color from a palette or straight
+  in any color and three stroke sizes, and shapes can be filled. Pick the color from a palette or straight
   from the capture. Everything you draw can be selected, moved, resized,
   recolored or deleted, and text can be edited with a double click.
 - **Color picker.** Press C while selecting to copy the color under the cursor.
@@ -32,6 +32,8 @@ it up and copy it. That is the whole idea.
   uses the OCR engine built into Windows, nothing leaves your computer.
 - **Scrolling capture.** Select an area that scrolls and Captu stitches the whole
   page into one image. Experimental.
+- **Record GIF.** Select an area and record up to 30 seconds. The GIF is saved in your
+  captures folder, ready to drop into a chat or a ticket.
 - **Light and dark.** Follows Windows or stays in the one you pick.
 
 ## Privacy
@@ -49,6 +51,7 @@ recognition runs on your computer. See [SECURITY.md](SECURITY.md) for details.
 | Capture screen to file | Ctrl + Alt + P |
 | Capture text | Ctrl + Alt + T |
 | Scrolling capture | Ctrl + Alt + D |
+| Record GIF | Ctrl + Alt + G |
 | Quick note | Ctrl + Alt + N |
 
 All of them can be changed in Settings. You can also have the Print Screen key
@@ -61,6 +64,7 @@ Inside capture mode:
 | Enter or Ctrl + C | Copy |
 | Ctrl + S | Save to file |
 | Q | Send to stash |
+| G | Record a GIF of the selection |
 | R E L A P B T N | Rectangle, ellipse, line, arrow, pen, blur, text, step |
 | Shift while drawing | Square shapes and 45° lines |
 | Delete | Delete the selected shape |
